@@ -4,7 +4,7 @@
 // Since this app is based around the material ui is better to use the components from
 // the material ui library, since it provides design and animations out of the box
 import React, {Component} from 'react';
-import {Animated, FlatList, InteractionManager, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {Animated, FlatList, InteractionManager, StyleSheet, Text, View} from 'react-native';
 import {calculateDimension, computeFullName, createStackFromComponent, getTranslation} from '../utils/functions';
 import {connect} from "react-redux";
 import ElevatedView from 'react-native-elevated-view';
@@ -85,21 +85,17 @@ class CaseSingleRelationshipContainer extends Component {
                 />
                 <PermissionComponent
                     render={() => (
-                        <ScrollView >
-                            {
-                                this.listEmptyComponent()
-                            }
-                            <AnimatedFlatList
-                                data={get(this.props, 'relations', [])}
-                                renderItem={this.renderRelationship}
-                                keyExtractor={this.keyExtractor}
-                                ItemSeparatorComponent={this.renderSeparatorComponent}
-                                // ListEmptyComponent={this.listEmptyComponent}
-                                style={[style.listViewStyle]}
-                                componentContainerStyle={style.componentContainerStyle}
-                            />
-                            <View style={{height: 30}}/>
-                        </ScrollView>
+                        <AnimatedFlatList
+                            data={get(this.props, 'relations', [])}
+                            renderItem={this.renderRelationship}
+                            keyExtractor={this.keyExtractor}
+                            ItemSeparatorComponent={this.renderSeparatorComponent}
+                            // ListEmptyComponent={this.listEmptyComponent}
+                            style={[style.listViewStyle]}
+                            componentContainerStyle={style.componentContainerStyle}
+                            ListHeaderComponent={this.listEmptyComponent()}
+                            ListFooterComponent={<View style={{height: 30}}/>}
+                        />
                     )}
                     permissionsList={[
                         constants.PERMISSIONS_RELATIONSHIP.relationshipAll,
@@ -116,7 +112,7 @@ class CaseSingleRelationshipContainer extends Component {
     // Please write here all the methods that are not react native lifecycle methods
 
     keyExtractor = (item, index) => {
-        return item.id;
+        return get(item, 'relationshipData._id', null) || `${index}`;
     };
 
     handleBackButton = () => {
@@ -192,7 +188,7 @@ class CaseSingleRelationshipContainer extends Component {
 
     onPressAddExposure = () => {
         if (this.props.navigation) {
-            this.props.navigation.navigate("RelationshipScreen", {
+            this.props.navigation.navigateDeprecated("RelationshipScreen", {
                 case: this.props.case,
                 type: 'Case',
                 saveExposure: this.props.saveExposure,

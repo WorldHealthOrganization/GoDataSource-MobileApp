@@ -5,18 +5,19 @@ import {checkArrayAndLength} from "../utils/typeCheckingFunctions";
 import translations from "../utils/translations";
 import get from "lodash/get";
 import {createDate} from "../utils/functions";
+import {getPersonVisibilityCondition} from "../utils/dataVisibility";
 
 
-export function getAllLabResultsForOutbreakQuery(outbreakId, labResultFilter, searchText, lastElement, offset, computeCount) {
+export function getAllLabResultsForOutbreakQuery(outbreakId, labResultFilter, searchText, lastElement, offset, computeCount, visibilityScope) {
     let countPromise = null;
     let labResultPromise = null;
 
     console.log("Condition get all results", outbreakId, labResultFilter);
-    let queryLabResults = createQueryLabResults(outbreakId, labResultFilter, searchText, lastElement, offset);
+    let queryLabResults = createQueryLabResults(outbreakId, labResultFilter, searchText, lastElement, offset, false, visibilityScope);
 
 
     if (computeCount) {
-        let labResultCount = createQueryLabResults(outbreakId, labResultFilter, searchText, lastElement, offset, true);
+        let labResultCount = createQueryLabResults(outbreakId, labResultFilter, searchText, lastElement, offset, true, visibilityScope);
 
         countPromise = executeQuery(labResultCount);
     }
@@ -30,14 +31,14 @@ export function getAllLabResultsForOutbreakQuery(outbreakId, labResultFilter, se
         .catch((errorGetlabResults) => Promise.reject(errorGetlabResults))
 }
 
-function createQueryLabResults(outbreakId, labResultsFilter, searchText, lastElement, offset, isCount) {
+function createQueryLabResults(outbreakId, labResultsFilter, searchText, lastElement, offset, isCount, visibilityScope) {
     let aliasForLabResults = 'LabResults';
     let aliasForContacts = 'Contacts';
     let aliasForFilteredExposures = 'FilteredExposures';
     let aliasForAllExposures = 'AllExposures';
 
     console.log("Condition query", labResultsFilter);
-    let innerQuery = createQueryContactsWithRelations(outbreakId, translations.personTypes.contacts, labResultsFilter, searchText);
+    let innerQuery = createQueryContactsWithRelations(outbreakId, translations.personTypes.contacts, labResultsFilter, searchText, visibilityScope);
     let {condition, sort} = createConditionLabResults(outbreakId, labResultsFilter, translations.personTypes.contacts, searchText, lastElement, offset, isCount);
 
     let query = {
@@ -112,12 +113,12 @@ function createQueryLabResults(outbreakId, labResultsFilter, searchText, lastEle
     return query;
 }
 
-function createQueryContactsWithRelations(outbreakId, dataType, mainFilter, searchText) {
+function createQueryContactsWithRelations(outbreakId, dataType, mainFilter, searchText, visibilityScope) {
 
     let contactAlias = 'Contact';
     let relationAlias = 'Relation';
 
-    let condition = createConditionContactsWithRelations(outbreakId, dataType, mainFilter, searchText);
+    let condition = createConditionContactsWithRelations(outbreakId, dataType, mainFilter, searchText, visibilityScope);
 
     return {
         type: 'select',
@@ -135,7 +136,7 @@ function createQueryContactsWithRelations(outbreakId, dataType, mainFilter, sear
     }
 }
 
-function createConditionContactsWithRelations(outbreakId, dataType, filter, searchText) {
+function createConditionContactsWithRelations(outbreakId, dataType, filter, searchText, visibilityScope) {
     let contactAlias = 'Contact';
 
     console.log("What's the dataType", dataType, filter);
@@ -157,6 +158,12 @@ function createConditionContactsWithRelations(outbreakId, dataType, filter, sear
         condition[`${contactAlias}.type`] = {
             '$in': [...filter.type]
         };
+    }
+
+    // Only the lab results of the cases / contacts the user's teams can see (null when not restricted)
+    const visibilityCondition = getPersonVisibilityCondition(contactAlias, visibilityScope);
+    if (visibilityCondition) {
+        condition['$and'] = [visibilityCondition];
     }
 
     // if (checkArrayAndLength(get(filter, 'age', null)) && filter.age.length === 2) {

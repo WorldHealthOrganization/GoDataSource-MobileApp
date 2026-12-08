@@ -16,7 +16,7 @@ import PermissionComponent from './PermissionComponent';
 import {Icon} from 'react-native-material-ui';
 import styles from '../styles';
 
-ActionsBar = React.memo(({textsArray, addressIndex, textsStyleArray, onPressArray, arrayPermissions, outbreakPermissions, onPermissionDisable, hasBorder, borderColor, containerStyle, containerTextStyle, isEditMode, translation, iconArray}) => (
+ActionsBar = React.memo(({textsArray = [], addressIndex, textsStyleArray = [], onPressArray = [], arrayPermissions = [], outbreakPermissions, onPermissionDisable, hasBorder = true, borderColor = styles.separatorColor, containerStyle = {}, containerTextStyle, isEditMode, translation, iconArray}) => (
     <View style={[style.containerStyle, containerStyle]}>
         {
             isEditMode !== undefined && isEditMode !== null && isEditMode === true ? (
@@ -178,14 +178,5 @@ ActionsBar.propTypes = {
     containerStyle: PropTypes.object
 };
 
-ActionsBar.defaultProps = {
-    textsArray: [],
-    textsStyleArray: [],
-    onPressArray: [],
-    arrayPermissions: [],
-    hasBorder: true,
-    borderColor: styles.separatorColor,
-    containerStyle: {}
-};
 
 export default ActionsBar;

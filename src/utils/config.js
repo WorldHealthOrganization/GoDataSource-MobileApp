@@ -888,26 +888,35 @@ const caseSingleScreen = {
             fields: [
                 {
                     cardNumber: 2,
-                    id: 'riskLevel',
-                    label: translations.caseSingleScreen.riskLevel,
-                    labelValue: 'test',
+                    id: 'responsibleUserId',
+                    label: translations.caseSingleScreen.responsibleUserId,
                     type: 'DropdownInput',
-                    categoryId: "LNG_REFERENCE_DATA_CATEGORY_RISK_LEVEL",
                     value: '',
                     isRequired: false,
                     isEditMode: false,
-                    activeButtonColor: 'red',
-                    activeBackgroundColor: 'red',
+                    objectType: 'Case',
+                    permissionsList: [constants.PERMISSIONS_USER.userAll, constants.PERMISSIONS_USER.userListForFilters]
+                },
+                {
+                    cardNumber: 2,
+                    id: 'investigationStatus',
+                    label: translations.caseSingleScreen.investigationStatus,
+                    type: 'DropdownInput',
+                    categoryId: 'LNG_REFERENCE_DATA_CATEGORY_INVESTIGATION_STATUS',
+                    value: '',
+                    isRequired: false,
+                    isEditMode: false,
                     objectType: 'Case'
                 },
                 {
-                    id: 'riskReason',
-                    label: translations.caseSingleScreen.riskReason,
-                    type: 'TextInput',
+                    cardNumber: 2,
+                    id: 'dateInvestigationCompleted',
+                    label: translations.caseSingleScreen.dateInvestigationCompleted,
                     value: '',
+                    type: 'DatePicker',
                     isRequired: false,
                     isEditMode: false,
-                    multiline: true,
+                    format: 'YYYY-MM-dd',
                     objectType: 'Case'
                 }
             ]
@@ -1158,6 +1167,58 @@ const caseSingleScreen = {
                 //     objectType: 'Case'
                 // },
             ]
+        },
+        {
+            fields: [
+                {
+                    cardNumber: 2,
+                    id: 'riskLevel',
+                    label: translations.caseSingleScreen.riskLevel,
+                    labelValue: 'test',
+                    type: 'DropdownInput',
+                    categoryId: "LNG_REFERENCE_DATA_CATEGORY_RISK_LEVEL",
+                    value: '',
+                    isRequired: false,
+                    isEditMode: false,
+                    activeButtonColor: 'red',
+                    activeBackgroundColor: 'red',
+                    objectType: 'Case'
+                },
+                {
+                    cardNumber: 2,
+                    id: 'riskReason',
+                    label: translations.caseSingleScreen.riskReason,
+                    type: 'TextInput',
+                    value: '',
+                    isRequired: false,
+                    isEditMode: false,
+                    multiline: true,
+                    objectType: 'Case'
+                },
+                {
+                    cardNumber: 2,
+                    id: 'followUpTeamId',
+                    label: translations.caseSingleScreen.followUpTeamId,
+                    type: 'DropdownInput',
+                    value: '',
+                    isRequired: false,
+                    isEditMode: false,
+                    objectType: 'Case',
+                    permissionsList: [constants.PERMISSIONS_TEAMS.teamAll, constants.PERMISSIONS_TEAMS.teamList]
+                },
+                {
+                    cardNumber: 2,
+                    id: 'followUp.status',
+                    label: translations.caseSingleScreen.followUpFinalStatus,
+                    type: 'DropdownInput',
+                    categoryId: 'LNG_REFERENCE_DATA_CONTACT_FINAL_FOLLOW_UP_STATUS_TYPE',
+                    value: '',
+                    isRequired: false,
+                    isEditMode: false,
+                    objectType: 'Case',
+                    skipNone: true
+                }
+            ]
         }
     ],
     dateRanges: {
@@ -1248,7 +1309,27 @@ const caseSingleScreen = {
 
 const eventsFilterScreen = {
     filter: [
-
+        {
+            fields: [
+                {
+                    cardNumber: 1,
+                    label: translations.eventsFilter.area,
+                    type: 'Section',
+                    hasBorderBottom: true,
+                    borderBottomColor: styles.separatorColor
+                },
+                {
+                    cardNumber: 1,
+                    id: 'selectedLocations',
+                    label: translations.eventsFilter.chooseLocationLabel,
+                    type: 'DropDownSectioned',
+                    value: '',
+                    isRequired: false,
+                    isEditMode: true,
+                    single: false
+                }
+            ]
+        }
     ],
     sort: {
         fields: [

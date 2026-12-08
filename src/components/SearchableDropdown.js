@@ -24,15 +24,15 @@ const selectOutbreakId = createSelector(
 SearchableDropDown = React.memo(({
                                      person,
                                      containerStyle,
-                                     isEditMode,
+                                     isEditMode = true,
                                      placeholder,
                                      onSubmitEditing,
                                      translation,
                                      itemsContainerStyle,
                                      itemStyle,
                                      itemTextStyle,
-                                     onSelectExposure,
-                                     type,
+                                     onSelectExposure = () => {console.log('Default onSelectExposure')},
+                                     type = translations.personTypes.contacts,
                                      relationshipType,
                                      value,
                                  }) => {
@@ -105,17 +105,21 @@ SearchableDropDown = React.memo(({
                 translation={translation}
                 isRequired={false}
             />
-            <FlatList
-                nestedScrollEnabled={true}
-                style={{
-                    flex: 1,
-                    maxHeight: 120,
-                    ...itemsContainerStyle,
-                }}
-                enableEmptySections={true}
-                keyboardShouldPersistTaps="always"
-                data={listItems || []}
-                renderItem={renderItems}/>
+            {/* The results list scrolls on its own (maxHeight + nestedScrollEnabled) inside the form's ScrollView;
+                hide the outer ScrollView so the FlatList doesn't log the "VirtualizedLists should never be nested" error */}
+            <ScrollView.Context.Provider value={null}>
+                <FlatList
+                    nestedScrollEnabled={true}
+                    style={{
+                        flex: 1,
+                        maxHeight: 120,
+                        ...itemsContainerStyle,
+                    }}
+                    enableEmptySections={true}
+                    keyboardShouldPersistTaps="always"
+                    data={listItems || []}
+                    renderItem={renderItems}/>
+            </ScrollView.Context.Provider>
         </View>
     );
 });
@@ -127,10 +131,5 @@ SearchableDropDown.propTypes = {
     type: PropTypes.oneOf(['Contact', 'Case']).required
 };
 
-SearchableDropDown.defaultProps = {
-    isEditMode: true,
-    onSelectExposure: () => {console.log('Default onSelectExposure')},
-    type: translations.personTypes.contacts
-};
 
 export default SearchableDropDown

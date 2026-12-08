@@ -25,7 +25,9 @@ export default function RootNavigator({ navigationRef }) {
 
   return (
     <ThemeContext.Provider value={getTheme(uiTheme)}>
-        <NavigationContainer ref={navigationRef}>
+        {/* navigationInChildEnabled keeps React Navigation 6 behaviour: navigate()
+            from the root/drawer can target screens inside the nested stack. */}
+        <NavigationContainer ref={navigationRef} navigationInChildEnabled>
         <Stack.Navigator screenOptions={{ headerShown: false, animation: 'fade' }}>
             {root === 'login' ? (
             <Stack.Screen name={constants.appScreens.loginScreen} component={screenMap[constants.appScreens.loginScreen]} />

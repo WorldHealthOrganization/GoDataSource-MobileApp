@@ -40,6 +40,7 @@ class HelpScreen extends Component {
 
     constructor(props) {
         super(props);
+        this.menuRef = React.createRef();
         this.state = {
             filter: this.props.filter && this.props.filter['HelpScreen'] ? this.props.filter['HelpScreen'] : { searchText: '' },
             filterFromFilterScreen: this.props.filter && this.props.filter['HelpFilterScreen'] ? this.props.filter['HelpFilterScreen'] : null,
@@ -317,7 +318,7 @@ class HelpScreen extends Component {
 
         let itemClone = Object.assign({}, item);
         if (this.props.navigation) {
-            this.props.navigation.navigate('HelpSingleScreen', {
+            this.props.navigation.navigateDeprecated('HelpSingleScreen', {
                 isNew: false,
                 item: itemClone,
                 filter: this.state.filter,
@@ -435,7 +436,7 @@ class HelpScreen extends Component {
 
     handlePressFilter = () => {
         if (this.props.navigation) {
-            this.props.navigation.navigate('FilterScreen', {
+            this.props.navigation.navigateDeprecated('FilterScreen', {
                 activeFilters: this.state.filterFromFilterScreen || null,
                 onApplyFilters: this.handleOnApplyFilters,
                 screen: 'HelpFilterScreen'
@@ -452,11 +453,11 @@ class HelpScreen extends Component {
 
     //Other
     showMenu = () => {
-        this.refs.menuRef.show();
+        this.menuRef.current.show();
     };
 
     hideMenu = () => {
-        this.refs.menuRef.hide();
+        this.menuRef.current.hide();
     };
 
     onNavigatorEvent = (event) => {

@@ -1,17 +1,47 @@
 diff --git a/node_modules/react-native-sqlcipher-2/android/build.gradle b/node_modules/react-native-sqlcipher-2/android/build.gradle
-index 2656cd5..a4c77c0 100644
+index 2656cd5..e6a3343 100644
 --- a/node_modules/react-native-sqlcipher-2/android/build.gradle
 +++ b/node_modules/react-native-sqlcipher-2/android/build.gradle
-@@ -12,7 +12,7 @@ buildscript {
- apply plugin: 'com.android.library'
+@@ -1,36 +1,30 @@
++apply plugin: 'com.android.library'
  
+-buildscript {
+-    repositories {
+-        jcenter()
+-    }
+-
+-    dependencies {
+-        classpath 'com.android.tools.build:gradle:1.3.1'
+-    }
++def safeExtGet(prop, fallback) {
++    rootProject.ext.has(prop) ? rootProject.ext.get(prop) : fallback
+ }
+ 
+-apply plugin: 'com.android.library'
+-
  android {
 -    compileSdkVersion 23
-+    compileSdkVersion 35
- //    buildToolsVersion "23.0.1"
+-//    buildToolsVersion "23.0.1"
++    namespace "dog.craftz.sqlite_2"
++    compileSdkVersion safeExtGet('compileSdkVersion', 36)
  
      defaultConfig {
-@@ -31,6 +31,6 @@ repositories {
+-        minSdkVersion 16
+-        targetSdkVersion 22
++        minSdkVersion safeExtGet('minSdkVersion', 24)
++        targetSdkVersion safeExtGet('targetSdkVersion', 36)
+         versionCode 1
+         versionName "1.0"
+     }
+-    lintOptions {
++    lint {
+         abortOnError false
+     }
+ }
+ 
+ repositories {
++    google()
+     mavenCentral()
  }
  
  dependencies {
@@ -20,327 +50,3 @@ index 2656cd5..a4c77c0 100644
 +    implementation 'com.facebook.react:react-native:+'
 +    implementation 'net.zetetic:android-database-sqlcipher:4.2.0@aar'
  }
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/.transforms/04451ad39eb56a6db7c3dae0f1d5dd7c/results.bin b/node_modules/react-native-sqlcipher-2/android/build/.transforms/04451ad39eb56a6db7c3dae0f1d5dd7c/results.bin
-new file mode 100644
-index 0000000..0d259dd
---- /dev/null
-+++ b/node_modules/react-native-sqlcipher-2/android/build/.transforms/04451ad39eb56a6db7c3dae0f1d5dd7c/results.bin
-@@ -0,0 +1 @@
-+o/classes
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/.transforms/04451ad39eb56a6db7c3dae0f1d5dd7c/transformed/classes/classes_dex/classes.dex b/node_modules/react-native-sqlcipher-2/android/build/.transforms/04451ad39eb56a6db7c3dae0f1d5dd7c/transformed/classes/classes_dex/classes.dex
-new file mode 100644
-index 0000000..5d40fd4
-Binary files /dev/null and b/node_modules/react-native-sqlcipher-2/android/build/.transforms/04451ad39eb56a6db7c3dae0f1d5dd7c/transformed/classes/classes_dex/classes.dex differ
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/.transforms/1597ddc75b835460bc9d31a4c48723ac/results.bin b/node_modules/react-native-sqlcipher-2/android/build/.transforms/1597ddc75b835460bc9d31a4c48723ac/results.bin
-new file mode 100644
-index 0000000..7ed749e
---- /dev/null
-+++ b/node_modules/react-native-sqlcipher-2/android/build/.transforms/1597ddc75b835460bc9d31a4c48723ac/results.bin
-@@ -0,0 +1 @@
-+o/bundleLibRuntimeToDirDebug
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/.transforms/1597ddc75b835460bc9d31a4c48723ac/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/dog/craftz/sqlite_2/BuildConfig.dex b/node_modules/react-native-sqlcipher-2/android/build/.transforms/1597ddc75b835460bc9d31a4c48723ac/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/dog/craftz/sqlite_2/BuildConfig.dex
-new file mode 100644
-index 0000000..3f2a59e
-Binary files /dev/null and b/node_modules/react-native-sqlcipher-2/android/build/.transforms/1597ddc75b835460bc9d31a4c48723ac/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/dog/craftz/sqlite_2/BuildConfig.dex differ
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/.transforms/1597ddc75b835460bc9d31a4c48723ac/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/dog/craftz/sqlite_2/RNSqlite2Module$1.dex b/node_modules/react-native-sqlcipher-2/android/build/.transforms/1597ddc75b835460bc9d31a4c48723ac/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/dog/craftz/sqlite_2/RNSqlite2Module$1.dex
-new file mode 100644
-index 0000000..9338db6
-Binary files /dev/null and b/node_modules/react-native-sqlcipher-2/android/build/.transforms/1597ddc75b835460bc9d31a4c48723ac/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/dog/craftz/sqlite_2/RNSqlite2Module$1.dex differ
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/.transforms/1597ddc75b835460bc9d31a4c48723ac/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/dog/craftz/sqlite_2/RNSqlite2Module$2.dex b/node_modules/react-native-sqlcipher-2/android/build/.transforms/1597ddc75b835460bc9d31a4c48723ac/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/dog/craftz/sqlite_2/RNSqlite2Module$2.dex
-new file mode 100644
-index 0000000..eeeb420
-Binary files /dev/null and b/node_modules/react-native-sqlcipher-2/android/build/.transforms/1597ddc75b835460bc9d31a4c48723ac/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/dog/craftz/sqlite_2/RNSqlite2Module$2.dex differ
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/.transforms/1597ddc75b835460bc9d31a4c48723ac/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/dog/craftz/sqlite_2/RNSqlite2Module$ReadOnlyException.dex b/node_modules/react-native-sqlcipher-2/android/build/.transforms/1597ddc75b835460bc9d31a4c48723ac/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/dog/craftz/sqlite_2/RNSqlite2Module$ReadOnlyException.dex
-new file mode 100644
-index 0000000..7580eff
-Binary files /dev/null and b/node_modules/react-native-sqlcipher-2/android/build/.transforms/1597ddc75b835460bc9d31a4c48723ac/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/dog/craftz/sqlite_2/RNSqlite2Module$ReadOnlyException.dex differ
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/.transforms/1597ddc75b835460bc9d31a4c48723ac/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/dog/craftz/sqlite_2/RNSqlite2Module$SQLitePLuginResult.dex b/node_modules/react-native-sqlcipher-2/android/build/.transforms/1597ddc75b835460bc9d31a4c48723ac/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/dog/craftz/sqlite_2/RNSqlite2Module$SQLitePLuginResult.dex
-new file mode 100644
-index 0000000..fd7c807
-Binary files /dev/null and b/node_modules/react-native-sqlcipher-2/android/build/.transforms/1597ddc75b835460bc9d31a4c48723ac/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/dog/craftz/sqlite_2/RNSqlite2Module$SQLitePLuginResult.dex differ
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/.transforms/1597ddc75b835460bc9d31a4c48723ac/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/dog/craftz/sqlite_2/RNSqlite2Module.dex b/node_modules/react-native-sqlcipher-2/android/build/.transforms/1597ddc75b835460bc9d31a4c48723ac/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/dog/craftz/sqlite_2/RNSqlite2Module.dex
-new file mode 100644
-index 0000000..6ec3ad1
-Binary files /dev/null and b/node_modules/react-native-sqlcipher-2/android/build/.transforms/1597ddc75b835460bc9d31a4c48723ac/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/dog/craftz/sqlite_2/RNSqlite2Module.dex differ
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/.transforms/1597ddc75b835460bc9d31a4c48723ac/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/dog/craftz/sqlite_2/RNSqlite2Package.dex b/node_modules/react-native-sqlcipher-2/android/build/.transforms/1597ddc75b835460bc9d31a4c48723ac/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/dog/craftz/sqlite_2/RNSqlite2Package.dex
-new file mode 100644
-index 0000000..1a892e2
-Binary files /dev/null and b/node_modules/react-native-sqlcipher-2/android/build/.transforms/1597ddc75b835460bc9d31a4c48723ac/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/dog/craftz/sqlite_2/RNSqlite2Package.dex differ
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/.transforms/1597ddc75b835460bc9d31a4c48723ac/transformed/bundleLibRuntimeToDirDebug/desugar_graph.bin b/node_modules/react-native-sqlcipher-2/android/build/.transforms/1597ddc75b835460bc9d31a4c48723ac/transformed/bundleLibRuntimeToDirDebug/desugar_graph.bin
-new file mode 100644
-index 0000000..b845b78
-Binary files /dev/null and b/node_modules/react-native-sqlcipher-2/android/build/.transforms/1597ddc75b835460bc9d31a4c48723ac/transformed/bundleLibRuntimeToDirDebug/desugar_graph.bin differ
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/generated/source/buildConfig/debug/dog/craftz/sqlite_2/BuildConfig.java b/node_modules/react-native-sqlcipher-2/android/build/generated/source/buildConfig/debug/dog/craftz/sqlite_2/BuildConfig.java
-new file mode 100644
-index 0000000..0316deb
---- /dev/null
-+++ b/node_modules/react-native-sqlcipher-2/android/build/generated/source/buildConfig/debug/dog/craftz/sqlite_2/BuildConfig.java
-@@ -0,0 +1,10 @@
-+/**
-+ * Automatically generated file. DO NOT MODIFY
-+ */
-+package dog.craftz.sqlite_2;
-+
-+public final class BuildConfig {
-+  public static final boolean DEBUG = Boolean.parseBoolean("true");
-+  public static final String LIBRARY_PACKAGE_NAME = "dog.craftz.sqlite_2";
-+  public static final String BUILD_TYPE = "debug";
-+}
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/intermediates/aapt_friendly_merged_manifests/debug/processDebugManifest/aapt/AndroidManifest.xml b/node_modules/react-native-sqlcipher-2/android/build/intermediates/aapt_friendly_merged_manifests/debug/processDebugManifest/aapt/AndroidManifest.xml
-new file mode 100644
-index 0000000..815e77d
---- /dev/null
-+++ b/node_modules/react-native-sqlcipher-2/android/build/intermediates/aapt_friendly_merged_manifests/debug/processDebugManifest/aapt/AndroidManifest.xml
-@@ -0,0 +1,7 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-+    package="dog.craftz.sqlite_2" >
-+
-+    <uses-sdk android:minSdkVersion="16" />
-+
-+</manifest>
-\ No newline at end of file
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/intermediates/aapt_friendly_merged_manifests/debug/processDebugManifest/aapt/output-metadata.json b/node_modules/react-native-sqlcipher-2/android/build/intermediates/aapt_friendly_merged_manifests/debug/processDebugManifest/aapt/output-metadata.json
-new file mode 100644
-index 0000000..9caf3a3
---- /dev/null
-+++ b/node_modules/react-native-sqlcipher-2/android/build/intermediates/aapt_friendly_merged_manifests/debug/processDebugManifest/aapt/output-metadata.json
-@@ -0,0 +1,18 @@
-+{
-+  "version": 3,
-+  "artifactType": {
-+    "type": "AAPT_FRIENDLY_MERGED_MANIFESTS",
-+    "kind": "Directory"
-+  },
-+  "applicationId": "dog.craftz.sqlite_2",
-+  "variantName": "debug",
-+  "elements": [
-+    {
-+      "type": "SINGLE",
-+      "filters": [],
-+      "attributes": [],
-+      "outputFile": "AndroidManifest.xml"
-+    }
-+  ],
-+  "elementType": "File"
-+}
-\ No newline at end of file
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/intermediates/aar_metadata/debug/writeDebugAarMetadata/aar-metadata.properties b/node_modules/react-native-sqlcipher-2/android/build/intermediates/aar_metadata/debug/writeDebugAarMetadata/aar-metadata.properties
-new file mode 100644
-index 0000000..1211b1e
---- /dev/null
-+++ b/node_modules/react-native-sqlcipher-2/android/build/intermediates/aar_metadata/debug/writeDebugAarMetadata/aar-metadata.properties
-@@ -0,0 +1,6 @@
-+aarFormatVersion=1.0
-+aarMetadataVersion=1.0
-+minCompileSdk=1
-+minCompileSdkExtension=0
-+minAndroidGradlePluginVersion=1.0.0
-+coreLibraryDesugaringEnabled=false
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/intermediates/annotation_processor_list/debug/javaPreCompileDebug/annotationProcessors.json b/node_modules/react-native-sqlcipher-2/android/build/intermediates/annotation_processor_list/debug/javaPreCompileDebug/annotationProcessors.json
-new file mode 100644
-index 0000000..9e26dfe
---- /dev/null
-+++ b/node_modules/react-native-sqlcipher-2/android/build/intermediates/annotation_processor_list/debug/javaPreCompileDebug/annotationProcessors.json
-@@ -0,0 +1 @@
-+{}
-\ No newline at end of file
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/intermediates/compile_library_classes_jar/debug/bundleLibCompileToJarDebug/classes.jar b/node_modules/react-native-sqlcipher-2/android/build/intermediates/compile_library_classes_jar/debug/bundleLibCompileToJarDebug/classes.jar
-new file mode 100644
-index 0000000..9c1fcfa
-Binary files /dev/null and b/node_modules/react-native-sqlcipher-2/android/build/intermediates/compile_library_classes_jar/debug/bundleLibCompileToJarDebug/classes.jar differ
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/intermediates/compile_r_class_jar/debug/generateDebugRFile/R.jar b/node_modules/react-native-sqlcipher-2/android/build/intermediates/compile_r_class_jar/debug/generateDebugRFile/R.jar
-new file mode 100644
-index 0000000..85387c1
-Binary files /dev/null and b/node_modules/react-native-sqlcipher-2/android/build/intermediates/compile_r_class_jar/debug/generateDebugRFile/R.jar differ
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/intermediates/compile_symbol_list/debug/generateDebugRFile/R.txt b/node_modules/react-native-sqlcipher-2/android/build/intermediates/compile_symbol_list/debug/generateDebugRFile/R.txt
-new file mode 100644
-index 0000000..e69de29
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties b/node_modules/react-native-sqlcipher-2/android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties
-new file mode 100644
-index 0000000..ec50d5a
---- /dev/null
-+++ b/node_modules/react-native-sqlcipher-2/android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties
-@@ -0,0 +1 @@
-+#Mon Jan 19 16:41:34 IST 2026
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/intermediates/incremental/debug/packageDebugResources/merger.xml b/node_modules/react-native-sqlcipher-2/android/build/intermediates/incremental/debug/packageDebugResources/merger.xml
-new file mode 100644
-index 0000000..b037c5e
---- /dev/null
-+++ b/node_modules/react-native-sqlcipher-2/android/build/intermediates/incremental/debug/packageDebugResources/merger.xml
-@@ -0,0 +1,2 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<merger version="3"><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="main$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/home/satyam/Desktop/fresh-native/CleanBase/node_modules/react-native-sqlcipher-2/android/src/main/res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="main" generated-set="main$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/home/satyam/Desktop/fresh-native/CleanBase/node_modules/react-native-sqlcipher-2/android/src/main/res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="debug$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/home/satyam/Desktop/fresh-native/CleanBase/node_modules/react-native-sqlcipher-2/android/src/debug/res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="debug" generated-set="debug$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/home/satyam/Desktop/fresh-native/CleanBase/node_modules/react-native-sqlcipher-2/android/src/debug/res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="generated$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/home/satyam/Desktop/fresh-native/CleanBase/node_modules/react-native-sqlcipher-2/android/build/generated/res/resValues/debug"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="generated" generated-set="generated$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/home/satyam/Desktop/fresh-native/CleanBase/node_modules/react-native-sqlcipher-2/android/build/generated/res/resValues/debug"/></dataSet><mergedItems/></merger>
-\ No newline at end of file
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/intermediates/incremental/mergeDebugJniLibFolders/merger.xml b/node_modules/react-native-sqlcipher-2/android/build/intermediates/incremental/mergeDebugJniLibFolders/merger.xml
-new file mode 100644
-index 0000000..27928fb
---- /dev/null
-+++ b/node_modules/react-native-sqlcipher-2/android/build/intermediates/incremental/mergeDebugJniLibFolders/merger.xml
-@@ -0,0 +1,2 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<merger version="3"><dataSet config="main" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/home/satyam/Desktop/fresh-native/CleanBase/node_modules/react-native-sqlcipher-2/android/src/main/jniLibs"/></dataSet><dataSet config="debug" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/home/satyam/Desktop/fresh-native/CleanBase/node_modules/react-native-sqlcipher-2/android/src/debug/jniLibs"/></dataSet></merger>
-\ No newline at end of file
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/intermediates/incremental/mergeDebugShaders/merger.xml b/node_modules/react-native-sqlcipher-2/android/build/intermediates/incremental/mergeDebugShaders/merger.xml
-new file mode 100644
-index 0000000..34b7bdc
---- /dev/null
-+++ b/node_modules/react-native-sqlcipher-2/android/build/intermediates/incremental/mergeDebugShaders/merger.xml
-@@ -0,0 +1,2 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<merger version="3"><dataSet config="main" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/home/satyam/Desktop/fresh-native/CleanBase/node_modules/react-native-sqlcipher-2/android/src/main/shaders"/></dataSet><dataSet config="debug" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/home/satyam/Desktop/fresh-native/CleanBase/node_modules/react-native-sqlcipher-2/android/src/debug/shaders"/></dataSet></merger>
-\ No newline at end of file
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/intermediates/incremental/packageDebugAssets/merger.xml b/node_modules/react-native-sqlcipher-2/android/build/intermediates/incremental/packageDebugAssets/merger.xml
-new file mode 100644
-index 0000000..0b5a882
---- /dev/null
-+++ b/node_modules/react-native-sqlcipher-2/android/build/intermediates/incremental/packageDebugAssets/merger.xml
-@@ -0,0 +1,2 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<merger version="3"><dataSet config="main" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/home/satyam/Desktop/fresh-native/CleanBase/node_modules/react-native-sqlcipher-2/android/src/main/assets"/></dataSet><dataSet config="debug" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/home/satyam/Desktop/fresh-native/CleanBase/node_modules/react-native-sqlcipher-2/android/src/debug/assets"/></dataSet><dataSet config="generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/home/satyam/Desktop/fresh-native/CleanBase/node_modules/react-native-sqlcipher-2/android/build/intermediates/shader_assets/debug/compileDebugShaders/out"/></dataSet></merger>
-\ No newline at end of file
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/dog/craftz/sqlite_2/BuildConfig.class b/node_modules/react-native-sqlcipher-2/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/dog/craftz/sqlite_2/BuildConfig.class
-new file mode 100644
-index 0000000..79d1744
-Binary files /dev/null and b/node_modules/react-native-sqlcipher-2/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/dog/craftz/sqlite_2/BuildConfig.class differ
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/dog/craftz/sqlite_2/RNSqlite2Module$1.class b/node_modules/react-native-sqlcipher-2/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/dog/craftz/sqlite_2/RNSqlite2Module$1.class
-new file mode 100644
-index 0000000..05d1499
-Binary files /dev/null and b/node_modules/react-native-sqlcipher-2/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/dog/craftz/sqlite_2/RNSqlite2Module$1.class differ
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/dog/craftz/sqlite_2/RNSqlite2Module$2.class b/node_modules/react-native-sqlcipher-2/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/dog/craftz/sqlite_2/RNSqlite2Module$2.class
-new file mode 100644
-index 0000000..5984aa4
-Binary files /dev/null and b/node_modules/react-native-sqlcipher-2/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/dog/craftz/sqlite_2/RNSqlite2Module$2.class differ
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/dog/craftz/sqlite_2/RNSqlite2Module$ReadOnlyException.class b/node_modules/react-native-sqlcipher-2/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/dog/craftz/sqlite_2/RNSqlite2Module$ReadOnlyException.class
-new file mode 100644
-index 0000000..8bc17c4
-Binary files /dev/null and b/node_modules/react-native-sqlcipher-2/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/dog/craftz/sqlite_2/RNSqlite2Module$ReadOnlyException.class differ
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/dog/craftz/sqlite_2/RNSqlite2Module$SQLitePLuginResult.class b/node_modules/react-native-sqlcipher-2/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/dog/craftz/sqlite_2/RNSqlite2Module$SQLitePLuginResult.class
-new file mode 100644
-index 0000000..1c1c71a
-Binary files /dev/null and b/node_modules/react-native-sqlcipher-2/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/dog/craftz/sqlite_2/RNSqlite2Module$SQLitePLuginResult.class differ
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/dog/craftz/sqlite_2/RNSqlite2Module.class b/node_modules/react-native-sqlcipher-2/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/dog/craftz/sqlite_2/RNSqlite2Module.class
-new file mode 100644
-index 0000000..3cf8961
-Binary files /dev/null and b/node_modules/react-native-sqlcipher-2/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/dog/craftz/sqlite_2/RNSqlite2Module.class differ
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/dog/craftz/sqlite_2/RNSqlite2Package.class b/node_modules/react-native-sqlcipher-2/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/dog/craftz/sqlite_2/RNSqlite2Package.class
-new file mode 100644
-index 0000000..5fa00c1
-Binary files /dev/null and b/node_modules/react-native-sqlcipher-2/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/dog/craftz/sqlite_2/RNSqlite2Package.class differ
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/intermediates/local_only_symbol_list/debug/parseDebugLocalResources/R-def.txt b/node_modules/react-native-sqlcipher-2/android/build/intermediates/local_only_symbol_list/debug/parseDebugLocalResources/R-def.txt
-new file mode 100644
-index 0000000..78ac5b8
---- /dev/null
-+++ b/node_modules/react-native-sqlcipher-2/android/build/intermediates/local_only_symbol_list/debug/parseDebugLocalResources/R-def.txt
-@@ -0,0 +1,2 @@
-+R_DEF: Internal format may change without notice
-+local
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/intermediates/manifest_merge_blame_file/debug/processDebugManifest/manifest-merger-blame-debug-report.txt b/node_modules/react-native-sqlcipher-2/android/build/intermediates/manifest_merge_blame_file/debug/processDebugManifest/manifest-merger-blame-debug-report.txt
-new file mode 100644
-index 0000000..6a2df58
---- /dev/null
-+++ b/node_modules/react-native-sqlcipher-2/android/build/intermediates/manifest_merge_blame_file/debug/processDebugManifest/manifest-merger-blame-debug-report.txt
-@@ -0,0 +1,7 @@
-+1<?xml version="1.0" encoding="utf-8"?>
-+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-+3    package="dog.craftz.sqlite_2" >
-+4
-+5    <uses-sdk android:minSdkVersion="16" />
-+6
-+7</manifest>
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml b/node_modules/react-native-sqlcipher-2/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml
-new file mode 100644
-index 0000000..815e77d
---- /dev/null
-+++ b/node_modules/react-native-sqlcipher-2/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml
-@@ -0,0 +1,7 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-+    package="dog.craftz.sqlite_2" >
-+
-+    <uses-sdk android:minSdkVersion="16" />
-+
-+</manifest>
-\ No newline at end of file
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/intermediates/navigation_json/debug/extractDeepLinksDebug/navigation.json b/node_modules/react-native-sqlcipher-2/android/build/intermediates/navigation_json/debug/extractDeepLinksDebug/navigation.json
-new file mode 100644
-index 0000000..0637a08
---- /dev/null
-+++ b/node_modules/react-native-sqlcipher-2/android/build/intermediates/navigation_json/debug/extractDeepLinksDebug/navigation.json
-@@ -0,0 +1 @@
-+[]
-\ No newline at end of file
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/intermediates/nested_resources_validation_report/debug/generateDebugResources/nestedResourcesValidationReport.txt b/node_modules/react-native-sqlcipher-2/android/build/intermediates/nested_resources_validation_report/debug/generateDebugResources/nestedResourcesValidationReport.txt
-new file mode 100644
-index 0000000..08f4ebe
---- /dev/null
-+++ b/node_modules/react-native-sqlcipher-2/android/build/intermediates/nested_resources_validation_report/debug/generateDebugResources/nestedResourcesValidationReport.txt
-@@ -0,0 +1 @@
-+0 Warning/Error
-\ No newline at end of file
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/dog/craftz/sqlite_2/BuildConfig.class b/node_modules/react-native-sqlcipher-2/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/dog/craftz/sqlite_2/BuildConfig.class
-new file mode 100644
-index 0000000..79d1744
-Binary files /dev/null and b/node_modules/react-native-sqlcipher-2/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/dog/craftz/sqlite_2/BuildConfig.class differ
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/dog/craftz/sqlite_2/RNSqlite2Module$1.class b/node_modules/react-native-sqlcipher-2/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/dog/craftz/sqlite_2/RNSqlite2Module$1.class
-new file mode 100644
-index 0000000..05d1499
-Binary files /dev/null and b/node_modules/react-native-sqlcipher-2/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/dog/craftz/sqlite_2/RNSqlite2Module$1.class differ
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/dog/craftz/sqlite_2/RNSqlite2Module$2.class b/node_modules/react-native-sqlcipher-2/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/dog/craftz/sqlite_2/RNSqlite2Module$2.class
-new file mode 100644
-index 0000000..5984aa4
-Binary files /dev/null and b/node_modules/react-native-sqlcipher-2/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/dog/craftz/sqlite_2/RNSqlite2Module$2.class differ
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/dog/craftz/sqlite_2/RNSqlite2Module$ReadOnlyException.class b/node_modules/react-native-sqlcipher-2/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/dog/craftz/sqlite_2/RNSqlite2Module$ReadOnlyException.class
-new file mode 100644
-index 0000000..8bc17c4
-Binary files /dev/null and b/node_modules/react-native-sqlcipher-2/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/dog/craftz/sqlite_2/RNSqlite2Module$ReadOnlyException.class differ
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/dog/craftz/sqlite_2/RNSqlite2Module$SQLitePLuginResult.class b/node_modules/react-native-sqlcipher-2/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/dog/craftz/sqlite_2/RNSqlite2Module$SQLitePLuginResult.class
-new file mode 100644
-index 0000000..1c1c71a
-Binary files /dev/null and b/node_modules/react-native-sqlcipher-2/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/dog/craftz/sqlite_2/RNSqlite2Module$SQLitePLuginResult.class differ
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/dog/craftz/sqlite_2/RNSqlite2Module.class b/node_modules/react-native-sqlcipher-2/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/dog/craftz/sqlite_2/RNSqlite2Module.class
-new file mode 100644
-index 0000000..3cf8961
-Binary files /dev/null and b/node_modules/react-native-sqlcipher-2/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/dog/craftz/sqlite_2/RNSqlite2Module.class differ
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/dog/craftz/sqlite_2/RNSqlite2Package.class b/node_modules/react-native-sqlcipher-2/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/dog/craftz/sqlite_2/RNSqlite2Package.class
-new file mode 100644
-index 0000000..5fa00c1
-Binary files /dev/null and b/node_modules/react-native-sqlcipher-2/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/dog/craftz/sqlite_2/RNSqlite2Package.class differ
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/intermediates/runtime_library_classes_jar/debug/bundleLibRuntimeToJarDebug/classes.jar b/node_modules/react-native-sqlcipher-2/android/build/intermediates/runtime_library_classes_jar/debug/bundleLibRuntimeToJarDebug/classes.jar
-new file mode 100644
-index 0000000..29b96c4
-Binary files /dev/null and b/node_modules/react-native-sqlcipher-2/android/build/intermediates/runtime_library_classes_jar/debug/bundleLibRuntimeToJarDebug/classes.jar differ
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/intermediates/symbol_list_with_package_name/debug/generateDebugRFile/package-aware-r.txt b/node_modules/react-native-sqlcipher-2/android/build/intermediates/symbol_list_with_package_name/debug/generateDebugRFile/package-aware-r.txt
-new file mode 100644
-index 0000000..15a5fde
---- /dev/null
-+++ b/node_modules/react-native-sqlcipher-2/android/build/intermediates/symbol_list_with_package_name/debug/generateDebugRFile/package-aware-r.txt
-@@ -0,0 +1 @@
-+dog.craftz.sqlite_2
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/outputs/logs/manifest-merger-debug-report.txt b/node_modules/react-native-sqlcipher-2/android/build/outputs/logs/manifest-merger-debug-report.txt
-new file mode 100644
-index 0000000..5e967f3
---- /dev/null
-+++ b/node_modules/react-native-sqlcipher-2/android/build/outputs/logs/manifest-merger-debug-report.txt
-@@ -0,0 +1,17 @@
-+-- Merging decision tree log ---
-+manifest
-+ADDED from /home/satyam/Desktop/fresh-native/CleanBase/node_modules/react-native-sqlcipher-2/android/src/main/AndroidManifest.xml:2:1-5:12
-+INJECTED from /home/satyam/Desktop/fresh-native/CleanBase/node_modules/react-native-sqlcipher-2/android/src/main/AndroidManifest.xml:2:1-5:12
-+	package
-+		ADDED from /home/satyam/Desktop/fresh-native/CleanBase/node_modules/react-native-sqlcipher-2/android/src/main/AndroidManifest.xml:3:11-40
-+		INJECTED from /home/satyam/Desktop/fresh-native/CleanBase/node_modules/react-native-sqlcipher-2/android/src/main/AndroidManifest.xml
-+	xmlns:android
-+		ADDED from /home/satyam/Desktop/fresh-native/CleanBase/node_modules/react-native-sqlcipher-2/android/src/main/AndroidManifest.xml:2:11-69
-+uses-sdk
-+INJECTED from /home/satyam/Desktop/fresh-native/CleanBase/node_modules/react-native-sqlcipher-2/android/src/main/AndroidManifest.xml reason: use-sdk injection requested
-+INJECTED from /home/satyam/Desktop/fresh-native/CleanBase/node_modules/react-native-sqlcipher-2/android/src/main/AndroidManifest.xml
-+INJECTED from /home/satyam/Desktop/fresh-native/CleanBase/node_modules/react-native-sqlcipher-2/android/src/main/AndroidManifest.xml
-+	android:targetSdkVersion
-+		INJECTED from /home/satyam/Desktop/fresh-native/CleanBase/node_modules/react-native-sqlcipher-2/android/src/main/AndroidManifest.xml
-+	android:minSdkVersion
-+		INJECTED from /home/satyam/Desktop/fresh-native/CleanBase/node_modules/react-native-sqlcipher-2/android/src/main/AndroidManifest.xml
-diff --git a/node_modules/react-native-sqlcipher-2/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin b/node_modules/react-native-sqlcipher-2/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin
-new file mode 100644
-index 0000000..d7b7e3b
-Binary files /dev/null and b/node_modules/react-native-sqlcipher-2/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin differ

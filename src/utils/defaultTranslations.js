@@ -35,6 +35,13 @@ export default {
     'LNG_PAGE_CREATE_LAB_RESULT_ACTION_CREATE_LAB_RESULT_BUTTON': "Create lab result",
     'LNG_DIALOG_CONFIRM_DELETE_ITEM': 'Are you sure you want to delete this item?',
 
+    // cascade-deletion confirmation (mirrors web app wording, HTML stripped for native Alert)
+    'LNG_DIALOG_CONFIRM_DELETE_CASE': "Deleting Case '{{name}}' will also delete any related records (e.g. follow-ups, laboratory results, relationships). Click Ok to continue",
+    'LNG_DIALOG_CONFIRM_DELETE_CASE_WITH_EXPOSED_CONTACTS': "Case '{{name}}' has {{numberOfContacts}} exposed contacts that will be deleted. Any related records (e.g. follow-ups, laboratory results, relationships) will be deleted too. Click Ok to continue",
+    'LNG_DIALOG_CONFIRM_DELETE_EVENT': "Deleting Event '{{name}}' will also delete any related records (e.g. relationships). Click Ok to continue",
+    'LNG_DIALOG_CONFIRM_DELETE_EVENT_WITH_EXPOSED_CONTACTS': "Event '{{name}}' has {{numberOfContacts}} exposed contacts that will be deleted. Any related records (e.g. contacts of contacts, follow-ups, laboratory results, relationships) will be deleted too. Click Ok to continue",
+    'LNG_DIALOG_CONFIRM_DELETE_CONTACT': "Deleting Contact '{{name}}' will also delete any related records (e.g. follow-ups, laboratory results, relationships). Click Ok to continue",
+
     //labResultsFilter
     'LNG_LAB_RESULT_FIELD_LABEL_ENTITY_TYPE': "Person type",
 
@@ -230,6 +237,13 @@ export default {
     'LNG_CONTACT_FIELD_LABEL_CONTACT_ID': 'Contact ID',
 
     'LNG_CONTACT_FIELD_LABEL_FOLLOW_UP_TEAM_ID': 'Follow-up assigned team',
+    'LNG_CONTACT_FIELD_LABEL_FOLLOW_UP_STATUS': 'Follow-up final status',
+
+    // case fields (fallbacks until the tokens are downloaded by a full sync)
+    'LNG_CASE_FIELD_LABEL_RESPONSIBLE_USER_ID': 'Assigned user',
+    'LNG_CASE_FIELD_LABEL_INVESTIGATION_STATUS': 'Case investigation status',
+    'LNG_CASE_FIELD_LABEL_DATE_INVESTIGATION_COMPLETED': 'Date of investigation completed',
+    'LNG_CASE_FIELD_LABEL_FOLLOW_UP_TEAM_ID': 'Follow-up assigned team',
 
     'LNG_API_ERROR_CODE_INVALID_VISUAL_ID_MASK': 'Invalid ID (accepted: {{mask}})',
 
@@ -356,9 +370,6 @@ export default {
     // cases
     'LNG_DIALOG_ALERT_MESSAGE_ARE_YOU_SURE_YOU_WANT_TO_DELETE_THIS_CASE': 'Are you sure you want to delete this case?',
     'LNG_DIALOG_ALERT_MESSAGE_ARE_YOU_SURE_YOU_WANT_TO_DISCARD_ALL_CHANGES': 'Are you sure you want to discard all changes?',
-
-    //events
-    'LNG_DIALOG_CONFIRM_DELETE_EVENT': 'Are you sure you want to delete this event?',
 
     // contacts
     'LNG_DIALOG_ALERT_MESSAGE_CANNOT_DELETE_CONTACT_LAST_EXPOSURE': 'Cannot delete the contact last exposure',

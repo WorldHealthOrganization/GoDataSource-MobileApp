@@ -29,6 +29,10 @@ RCT_EXPORT_MODULE();
 
 RCT_EXPORT_METHOD(initParse) {
   NSString *installationId = [PFInstallation currentInstallation].installationId;
+  // A nil value in an NSDictionary literal crashes the app
+  if (installationId == nil) {
+    return;
+  }
   [[APNSEventManager sharedInstance] dispatch:@"onParseInit" body:@{ @"installationId" : installationId}];
 }
 

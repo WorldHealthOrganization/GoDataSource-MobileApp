@@ -11,14 +11,15 @@ import {checkArrayAndLength} from "../utils/typeCheckingFunctions";
 import {getPersonWithRelationsForOutbreakId} from '../queries/sqlTools/sqlQueryInterface';
 
 // Add here only the actions, not also the requests that are executed. For that purpose is the requests directory
-export function getCasesForOutbreakId({outbreakId, casesFilter, searchText, lastElement, offset}, computeCount) {
+export function getCasesForOutbreakId({outbreakId, casesFilter, searchText, lastElement, offset, visibilityScope}, computeCount) {
     return getPersonWithRelationsForOutbreakId({
         outbreakId,
         filter: casesFilter,
         search: searchText,
         lastElement: lastElement,
         offset,
-        personType: translations.personTypes.cases
+        personType: translations.personTypes.cases,
+        visibilityScope
     }, computeCount)
         .then((results) => {
             // console.log('results', results);

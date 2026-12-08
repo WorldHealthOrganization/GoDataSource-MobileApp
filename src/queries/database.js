@@ -13,6 +13,7 @@ import RNFS from 'react-native-fs';
 import _ from 'lodash';
 import config from '../utils/config';
 import Database from './databaseController';
+import sqlConstants from './sqlTools/constants';
 import {extractIdFromPouchId} from '../utils/functions';
 
 export let database = null;
@@ -35,8 +36,42 @@ export function createDatabase(databaseName, databasePassword, forceNewDatabase)
             resolve(database);
         }
         database = new Database(databaseName, databasePassword);
+        // The PouchDB cache below is matched on collection name only, so a connection opened for the
+        // previous hub would otherwise keep receiving reads/writes meant for this one.
+        databaseCache = null;
+        databaseCacheCollectionName = null;
         resolve(database);
     })
+}
+
+// Removes every local record of a hub's database (all PouchDB collections and the SQLite tables).
+// Takes the hub id and hub password as stored in the keychain (same values passed to createDatabase).
+// Best effort: failures are logged and do not reject, since this only runs on a database that is no longer used.
+export async function destroyHubDatabase(hubId, hubPassword) {
+    const target = new Database(hubId, hubPassword);
+    const pouchCollections = Object.values(config.mongoCollections)
+        .filter((collectionName) => collectionName !== config.mongoCollections.common);
+
+    for (const collectionName of pouchCollections) {
+        try {
+            const pouch = new PouchDB(encodeName(`${collectionName}${target.databaseName}`, target.databasePassword), {adapter: 'react-native-sqlite'});
+            await pouch.destroy();
+        } catch (errorDestroy) {
+            console.log(`destroyHubDatabase: could not destroy ${collectionName} for ${target.databaseName}: `, errorDestroy);
+        }
+    }
+
+    try {
+        await new Promise((resolve, reject) => {
+            SQLite.openDatabase(encodeName(`common${target.databaseName}`, target.databasePassword), null, null, null, (sqlDb) => {
+                sqlDb.transaction((txn) => {
+                    sqlConstants.databaseTables.forEach((table) => txn.executeSql(`DROP TABLE IF EXISTS ${table}`, []));
+                }, reject, resolve);
+            });
+        });
+    } catch (errorDropTables) {
+        console.log(`destroyHubDatabase: could not drop SQLite tables for ${target.databaseName}: `, errorDropTables);
+    }
 }
 
 export function addDesignDocs(ddoc, database) {

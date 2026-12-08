@@ -5,13 +5,16 @@ import {ACTION_TYPE_STORE_USER} from '../utils/enums';
 import {batchActions} from 'redux-batched-actions';
 import {
     changeAppRoot,
+    getActiveHubConfiguration,
     getAvailableLanguages,
     getTranslations,
+    isHubScopedToAnotherUser,
+    rescopeActiveHubToUser,
     saveAvailableLanguages,
     saveSelectedScreen,
     saveTranslation,
     setLoaderState,
-    setLoginState, setTimezone,
+    setLoginState, setSyncState, setTimezone,
     storeData
 } from './app';
 import {getUserByIdRequest, getUserTeamMembers, loginUserRequest, updateUserRequest} from '../queries/user';
@@ -57,7 +60,7 @@ export function loginUser(credentials) {
     // All dispatches will be done from here
     return async function (dispatch, getState) {
         const loginState = getState().app.loginState;
-        if(loginState === 'Loading....'){
+        if(loginState === 'Loading....' || isRescopingHub){
             return;
         }
         dispatch(setLoginState('Loading....'));
@@ -83,12 +86,56 @@ export function loginUser(credentials) {
                 ]))
             }
             if (user) {
+                try {
+                    user = await rescopeHubToUserIfNeeded(user, dispatch);
+                } catch (errorRescope) {
+                    console.log('Error while re-scoping the hub to the logged in user: ', errorRescope);
+                    const reason = get(errorRescope, 'errorTestAPI.message') || get(errorRescope, 'message') || errorRescope;
+                    dispatch(batchActions([
+                        setLoginState('Error'),
+                        addError({
+                            type: 'Login error',
+                            message: `The data on this device was synchronized for another user. To apply your restrictions the app has to synchronize your data from the hub, which failed:\n${typeof reason === 'string' ? reason : JSON.stringify(reason)}\n\nPlease check the internet connection and try again.`
+                        })
+                    ]));
+                    return;
+                }
                 dispatch(setLoginState('Success'));
                 // If we have the user, proceed to load all the necessary data
                 dispatch(computeCommonData(true, user));
             }
         })
     }
+}
+
+let isRescopingHub = false;
+
+// The hub's data (team locations, team follow-ups, allowed outbreaks) is downloaded for the user configured on the
+// hub, so when someone else logs in their own restrictions would never apply. In that case re-sync the hub for the
+// logged in user before letting them in. Returns the user as stored in the (possibly re-downloaded) local data.
+// Rejects, leaving the previous data in place, when that sync is not possible (e.g. offline).
+async function rescopeHubToUserIfNeeded(user, dispatch) {
+    const activeHub = await getActiveHubConfiguration();
+    if (!activeHub || !isHubScopedToAnotherUser(activeHub.hubConfig, user)) {
+        return user;
+    }
+
+    isRescopingHub = true;
+    try {
+        await rescopeActiveHubToUser(user.email, dispatch, (message) => dispatch(setLoginState(message)));
+    } finally {
+        isRescopingHub = false;
+        // The sync helpers report progress through the sync modal state; clear it so the modal doesn't pop up after login
+        dispatch(setSyncState(null));
+    }
+
+    const refreshedUser = await new Promise((resolve, reject) => {
+        getUserByIdRequest(user._id, (error, result) => (error ? reject(error) : resolve(result)));
+    });
+    if (!get(refreshedUser, 'activeOutbreakId')) {
+        throw new Error('There is no active Outbreak configured for your user. You have to configure an active Outbreak for your user from the web portal and resync the data with the hub');
+    }
+    return refreshedUser;
 }
 
 export function logoutUser() {

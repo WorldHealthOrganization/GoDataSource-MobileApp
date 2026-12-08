@@ -193,3 +193,15 @@ export function getUserTeamMembers(userList, {outbreakId, usersFilter, searchTex
             }}))
         .then((result) => result.docs);
 }
+
+// Returns every synced user, including deleted ones (needed to display an already assigned user that was deleted since)
+export function getUsersRequest() {
+    return getDatabase(config.mongoCollections.user)
+        .then((database) => database.find({selector: {
+                _id: {
+                    $gte: `user.json_`,
+                    $lte: `user.json_\uffff`
+                }
+            }}))
+        .then((result) => result.docs);
+}

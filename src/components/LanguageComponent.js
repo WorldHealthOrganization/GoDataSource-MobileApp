@@ -21,7 +21,7 @@ const selectReduxDataForLanguageComponent = createSelector(
     (translation, userLanguage, allLanguages, user, outbreak) => [translation, userLanguage, allLanguages, user, outbreak]
 );
 
-const LanguageComponent = React.memo(({style, componentId}) => {
+const LanguageComponent = React.memo(({style = {}, componentId = {}}) => {
     const [translation, userLanguage, {apiLanguages, deviceLanguages}, user, outbreak] = useSelector(selectReduxDataForLanguageComponent);
     const [showModal, setShowModal] = useSetStateWithCallback(false);
     const [selectedLanguage, setSelectedLanguage] = useState(userLanguage);
@@ -107,9 +107,5 @@ LanguageComponent.propTypes = {
     style: PropTypes.object.isRequired
 };
 
-LanguageComponent.defaultProps = {
-    componentId: {},
-    style: {}
-};
 
 export default LanguageComponent;

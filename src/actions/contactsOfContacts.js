@@ -9,14 +9,15 @@ import {addExposureForContact, getContactById, updateContactRequest} from "./con
 import {insertOrUpdateExposure} from "./exposure";
 import {updateRequiredFields} from "../utils/functions";
 
-export function getContactsOfContactsForOutbreakId({outbreakId, contactsFilter, exposureFilter, lastElement, offset}, computeCount) {
+export function getContactsOfContactsForOutbreakId({outbreakId, contactsFilter, exposureFilter, lastElement, offset, visibilityScope}, computeCount) {
     return getPersonWithRelationsForOutbreakId({
         outbreakId,
         filter: contactsFilter,
         search: exposureFilter,
         lastElement: lastElement,
         offset,
-        personType: translations.personTypes.contactsOfContacts
+        personType: translations.personTypes.contactsOfContacts,
+        visibilityScope
     }, computeCount)
         .then((results) => {
             // console.log('results', results);

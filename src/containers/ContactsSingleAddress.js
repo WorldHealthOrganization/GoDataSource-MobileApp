@@ -134,7 +134,7 @@ class ContactsSingleAddress extends Component {
 
     renderItemCardComponent = (fields, cardIndex = null) => {
         return (
-            <ElevatedView elevation={5} style={[style.containerCardComponent, {
+            <ElevatedView elevation={5} key={cardIndex} style={[style.containerCardComponent, {
                 marginHorizontal: calculateDimension(16, false, this.props.screenSize),
                 marginVertical: 6,
                 minHeight: calculateDimension(72, true, this.props.screenSize),

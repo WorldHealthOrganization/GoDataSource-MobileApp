@@ -249,7 +249,7 @@ class CasesScreen extends Component {
 
     goToScreen = (caseData, index) => {
         if (this.props.navigation) {
-            this.props.navigation.navigate(constants.appScreens.caseSingleScreen, {
+            this.props.navigation.navigateDeprecated(constants.appScreens.caseSingleScreen, {
                 isNew: false,
                 refresh: this.refresh,
                 case: caseData,
@@ -281,7 +281,7 @@ class CasesScreen extends Component {
     //Create new case in CaseSingleScreen
     handleOnPressAddCase = () => {
         if (this.props.navigation) {
-            this.props.navigation.navigate('CaseSingleScreen', {
+            this.props.navigation.navigateDeprecated('CaseSingleScreen', {
                 isNew: true,
                 refresh: this.props.onRefresh
             });
@@ -292,7 +292,7 @@ class CasesScreen extends Component {
         let pageAskingHelpFrom = 'cases';
         if (this.props.navigation) {
             // Assuming HelpScreen is a screen we can navigate to
-            this.props.navigation.navigate('HelpScreen', {
+            this.props.navigation.navigateDeprecated('HelpScreen', {
                 pageAskingHelpFrom: pageAskingHelpFrom
             });
         }
@@ -301,7 +301,7 @@ class CasesScreen extends Component {
     handleOnPressQRCode = () => {
         // console.log('handleOnPressQRCode');
         if (this.props.navigation) {
-             this.props.navigation.navigate('QRScanScreen', {
+             this.props.navigation.navigateDeprecated('QRScanScreen', {
                 pushNewScreen: this.pushNewEditScreenLocal
             });
         }
@@ -395,6 +395,7 @@ function mapStateToProps(state) {
         role:           get(state, 'role', []),
         referenceData:  get(state, 'referenceData', []),
         location:       get(state, 'locations.locationsList'),
+        teams:          get(state, 'teams'),
         outbreak:       get(state, 'outbreak', null)
     };
 }

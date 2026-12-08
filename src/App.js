@@ -43,16 +43,11 @@ export default class App {
             ParseReceiverModule = NativeModules.ParseReceiver
         }
         
-        if (ParseReceiverModule && ParseReceiverModule.initParse) {
-             console.log('~~~ Calling native module ready to start init parse ~~~');
-             ParseReceiverModule.initParse()
-        } else {
-            console.log("WARNING: ParseNativeModule or initParse missing");
-        }
-
         ParseNativeModule.addListener('onParseInit', (item) => {
             console.log('~~~ TODO save installation Id onParseInit ~~~', item);
-            AsyncStorage.setItem('installationId', item.installationId);
+            if (item?.installationId) {
+                AsyncStorage.setItem('installationId', item.installationId);
+            }
         });
 
         ParseNativeModule.addListener('onPushReceived', (item) => {
@@ -122,6 +117,15 @@ export default class App {
                     console.log('Error device id: ', errorInstallationId);
                 })
         });
+
+        // Only after the listeners above are attached: on iOS an event sent before anyone listens is dropped,
+        // so the installationId (needed for remote wipe) was never saved
+        if (ParseReceiverModule && ParseReceiverModule.initParse) {
+             console.log('~~~ Calling native module ready to start init parse ~~~');
+             ParseReceiverModule.initParse()
+        } else {
+            console.log("WARNING: ParseNativeModule or initParse missing");
+        }
 
         console.log('Proceed to initialize the app');
         this.checkDevice(() => {

@@ -47,7 +47,7 @@ const Navigation = {
     showModal(arg) {
         const {name, passProps} = extractComponent(arg);
         if (ready() && name) {
-            navigationRef.navigate(name, passProps);
+            navigationRef.navigateDeprecated(name, passProps);
         }
     },
 
@@ -60,12 +60,12 @@ const Navigation = {
         }
     },
 
-    // Replace-the-stack-root was used to return to a list after save → navigate,
-    // which pops back to the existing list instance when it's already in the stack.
+    // Replace-the-stack-root was used to return to a list after save → navigateDeprecated
+    // (React Navigation 6 navigate semantics), which pops back to the existing list instance when it's already in the stack.
     setStackRoot(a, b) {
         const {name, passProps} = extractComponent(b !== undefined ? b : a);
         if (ready() && name) {
-            navigationRef.navigate(name, passProps);
+            navigationRef.navigateDeprecated(name, passProps);
         }
     },
 

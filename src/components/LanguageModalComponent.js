@@ -18,7 +18,7 @@ const selectLanguageModalComponentReduxProps = createSelector(
     (translation, screenSize) => [translation, screenSize]
 );
 
-const LanguageModalComponent = React.memo(({availableLanguages, showModal, onCancel, onPressDownload}) => {
+const LanguageModalComponent = React.memo(({availableLanguages = [], showModal = false, onCancel = () => {console.log('Default onCancel of LanguageModalComponent')}, onPressDownload = () => {console.log('Default onPressDownload of LanguageModalComponent')}}) => {
     const [languages, setLanguages] = useState([]);
     const [showError, setShowError] = useState(false);
     const [translation, screenSize] = useSelector(selectLanguageModalComponentReduxProps);
@@ -119,11 +119,5 @@ LanguageModalComponent.propTypes = {
     onPressDownload: PropTypes.func.isRequired
 };
 
-LanguageModalComponent.defaultProps = {
-    showModal: false,
-    availableLanguages: [],
-    onCancel: () => {console.log('Default onCancel of LanguageModalComponent')},
-    onPressDownload: () => {console.log('Default onPressDownload of LanguageModalComponent')}
-};
 
 export default LanguageModalComponent

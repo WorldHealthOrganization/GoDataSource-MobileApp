@@ -3,7 +3,7 @@
  */
 // Since this app is based around the material ui is better to use the components from
 // the material ui library, since it provides design and animations out of the box
-import React, {PureComponent} from 'react';
+import React, {Component} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {calculateDimension, getTranslation} from '../utils/functions';
 import config from '../utils/config';
@@ -20,7 +20,7 @@ import uniqueId from "lodash/uniqueId";
 import isEqual from "lodash/isEqual";
 import styles from '../styles';
 
-class QuestionCard extends PureComponent {
+class QuestionCard extends Component {
 
     // This will be a dumb component, so it's best not to put any business logic in it
     constructor(props) {

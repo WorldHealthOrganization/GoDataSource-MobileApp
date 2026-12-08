@@ -110,7 +110,7 @@ class CaseSingleInvestigationContainer extends Component {
 
     renderCategory = (category) => {
         return (
-                <ElevatedView
+                <ElevatedView key={category}
                     elevation={5}
                     style={{
                         overflow: 'hidden',
@@ -123,7 +123,7 @@ class CaseSingleInvestigationContainer extends Component {
                         width: calculateDimension(config.designScreenSize.width - 32, false, this.props.screenSize)
                     }}
                 >
-                    <Section key={category} label={getTranslation(category, this.props.translation)} containerStyle={style.questionMarkupHeader} textStyle={style.questionMarkupHeaderText} />
+                    <Section label={getTranslation(category, this.props.translation)} containerStyle={style.questionMarkupHeader} textStyle={style.questionMarkupHeaderText} />
                 </ElevatedView>
         );
     }

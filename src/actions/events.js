@@ -11,14 +11,15 @@ import {checkArrayAndLength} from "../utils/typeCheckingFunctions";
 import {getPersonWithRelationsForOutbreakId} from '../queries/sqlTools/sqlQueryInterface';
 
 // Add here only the actions, not also the requests that are executed. For that purpose is the requests directory
-export function getEventsForOutbreakId({outbreakId, eventsFilter, searchText, lastElement, offset}, computeCount) {
+export function getEventsForOutbreakId({outbreakId, eventsFilter, searchText, lastElement, offset, visibilityScope}, computeCount) {
     return getPersonWithRelationsForOutbreakId({
         outbreakId,
         filter: eventsFilter,
         search: searchText,
         lastElement: lastElement,
         offset,
-        personType: translations.personTypes.events
+        personType: translations.personTypes.events,
+        visibilityScope
     }, computeCount)
         .then((results) => {
             // console.log('results', results);
@@ -132,86 +133,6 @@ export function getEventsByName(outbreakId, search) {
                 {'visualId': {'$like': `%${search}%`}},
             ]
         }
-    };
-
-    return Promise.resolve()
-        .then(() => executeQuery(eventsQuery))
-        .then((mappedData) => Promise.resolve(mappedData))
-        .catch((errorGetData) => Promise.reject(errorGetData))
-}
-
-export function getPersonsByName(outbreakId, search, type, relationshipType) {
-    let condition = {
-        '$and':[
-            {
-                '$or': [
-                    {
-                        ['deleted']: 0,
-                    },
-                    {
-                        ['deleted']: {'$is': null}
-                    }
-                ]
-            },
-            {
-                '$or': [
-                    {'firstName': {'$like': `%${search}%`}},
-                    {'lastName': {'$like': `%${search}%`}},
-                    {'visualId': {'$like': `%${search}%`}},
-                ],
-                'outbreakId': outbreakId,
-            },
-
-        ]
-    };
-
-    if (relationshipType === constants.RELATIONSHIP_TYPE.contact){
-        if((type === 'Event' || type === translations.personTypes.events) || (type === 'Event' || type === translations.personTypes.events)){
-            condition['type'] = {'$in': [translations.personTypes.events,translations.personTypes.events, translations.personTypes.contacts ]};
-        } else if ((type === 'Contact' || type === translations.personTypes.contacts)){
-            condition['type'] = {'$in':[translations.personTypes.contactsOfContacts]};
-        }
-    } else if (relationshipType === constants.RELATIONSHIP_TYPE.exposure){
-        if((type === 'Event' || type === translations.personTypes.events) || (type === 'Event' || type === translations.personTypes.events)) {
-            condition['type'] = {'$in': [translations.personTypes.events, translations.personTypes.events]};
-        } else if (type === 'Contact' || type === translations.personTypes.contacts){
-            condition['type'] = {'$in': [translations.personTypes.events,translations.personTypes.events ]};
-        } else if (type === 'ContactOfContact' || type === translations.personTypes.contactsOfContacts){
-            condition['type'] = {'$in': [translations.personTypes.contacts]};
-        }
-    }
-    let eventsQuery = {
-        type: 'select',
-        table: 'person',
-        fields: [
-            {
-                table: 'person',
-                name: '_id',
-                alias: '_id',
-            },
-            {
-                table: 'person',
-                name: 'firstName',
-                alias: 'firstName',
-            },
-            {
-                table: 'person',
-                name: 'lastName',
-                alias: 'lastName',
-            },
-            {
-                table: 'person',
-                name: 'visualId',
-                alias: 'visualId',
-            },
-            {
-                table: 'person',
-                name: 'type',
-                alias: 'type',
-            }
-        ],
-        condition: condition,
-        sort: {'firstName': 1, 'lastName': 2}
     };
 
     return Promise.resolve()

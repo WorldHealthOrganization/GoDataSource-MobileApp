@@ -97,12 +97,12 @@ export function screenTransition(navigation, transition, nextScreen, passProps, 
         if (!navigation) return;
         switch (transition) {
             case 'push':
-                navigation.navigate(nextScreen, passProps);
+                navigation.navigateDeprecated(nextScreen, passProps);
                 break;
             case 'showModal':
                 // Assuming modal screens are part of the stack and handled via navigate
                 // or via a separate stack presentation. For now, navigate.
-                navigation.navigate(nextScreen, passProps);
+                navigation.navigateDeprecated(nextScreen, passProps);
                 break;
             default:
                 break
@@ -136,7 +136,7 @@ export function handleQRSearchTransition (navigation, error, itemType, record, u
                             }, config.caseBlueprint);
 
                             if (navigation) {
-                                navigation.navigate('CaseSingleScreen', {
+                                navigation.navigateDeprecated('CaseSingleScreen', {
                                     case: caseToSave,
                                     forceNew: true,
                                     isNew: true,
@@ -177,7 +177,7 @@ export function handleQRSearchTransition (navigation, error, itemType, record, u
                     constants.PERMISSIONS_CASE.caseView
                 ], userPermissions))) {
                     if (navigation) {
-                        navigation.navigate('CaseSingleScreen', {
+                        navigation.navigateDeprecated('CaseSingleScreen', {
                             case: record,
                             refresh: refresh
                         });
@@ -203,7 +203,7 @@ export function handleQRSearchTransition (navigation, error, itemType, record, u
                     constants.PERMISSIONS_CONTACT.contactView
                 ], userPermissions))) {
                     if (navigation) {
-                        navigation.navigate('ContactsSingleScreen', {
+                        navigation.navigateDeprecated('ContactsSingleScreen', {
                             contact: record,
                             refresh: refresh
                         });
@@ -229,7 +229,7 @@ export function handleQRSearchTransition (navigation, error, itemType, record, u
                     PERMISSIONS_CONTACT_OF_CONTACT.contactsOfContactsView
                 ], userPermissions))) {
                     if (navigation) {
-                        navigation.navigate(constants.appScreens.contactsOfContactsSingleScreen, {
+                        navigation.navigateDeprecated(constants.appScreens.contactsOfContactsSingleScreen, {
                             contact: record,
                             refresh: refresh
                         });
@@ -240,7 +240,7 @@ export function handleQRSearchTransition (navigation, error, itemType, record, u
                         constants.PERMISSIONS_LAB_RESULT.labResultView
                     ], userPermissions))) {
                         if (navigation) {
-                            navigation.navigate(constants.appScreens.labResultsSingleScreen, {
+                            navigation.navigateDeprecated(constants.appScreens.labResultsSingleScreen, {
                                 contact: record,
                                 refresh: refresh
                             });

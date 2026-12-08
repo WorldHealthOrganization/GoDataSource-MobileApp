@@ -1,0 +1,48 @@
+diff --git a/node_modules/react-native/Libraries/StyleSheet/StyleSheetExports.js b/node_modules/react-native/Libraries/StyleSheet/StyleSheetExports.js
+index 152cd00..700a508 100644
+--- a/node_modules/react-native/Libraries/StyleSheet/StyleSheetExports.js
++++ b/node_modules/react-native/Libraries/StyleSheet/StyleSheetExports.js
+@@ -109,6 +109,10 @@ export default {
+    */
+   absoluteFill,
+ 
++  // Removed from core in RN 0.85; restored for legacy libraries (react-native-ui-lib,
++  // react-native-material-*, calendars) that still spread `StyleSheet.absoluteFillObject`
++  absoluteFillObject: absoluteFill,
++
+   /**
+    * Combines two styles such that `style2` will override any styles in `style1`.
+    * If either style is falsy, the other one is returned without allocating an
+diff --git a/node_modules/react-native/index.js b/node_modules/react-native/index.js
+index a4b7d5e..4501099 100644
+--- a/node_modules/react-native/index.js
++++ b/node_modules/react-native/index.js
+@@ -146,7 +146,12 @@ module.exports = {
+       .default;
+   },
+   get View() {
+-    return require('./Libraries/Components/View/View').default;
++    const View = require('./Libraries/Components/View/View').default;
++    // Legacy libraries (react-native-material-*, multi-slider) read View.propTypes
++    if (View && !View.propTypes) {
++      View.propTypes = {style: () => null};
++    }
++    return View;
+   },
+   get VirtualizedList() {
+     return require('./Libraries/Lists/VirtualizedList').default;
+@@ -394,6 +399,14 @@ module.exports = {
+       .VirtualViewMode;
+   },
+   // #endregion
++  // Removed from core; restored for legacy libraries that still import it
++  get ViewPropTypes() {
++    return (
++      require('deprecated-react-native-prop-types').ViewPropTypes || {
++        style: () => null,
++      }
++    );
++  },
+ } as ReactNativePublicAPI;
+ 
+ if (__DEV__) {

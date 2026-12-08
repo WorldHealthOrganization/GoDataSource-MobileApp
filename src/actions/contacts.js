@@ -16,14 +16,15 @@ import {getPersonWithRelationsForOutbreakId} from "../queries/sqlTools/sqlQueryI
 import {store} from '../App';
 
 // Add here only the actions, not also the requests that are executed. For that purpose is the requests directory
-export function getContactsForOutbreakId({outbreakId, contactsFilter, exposureFilter, lastElement, offset}, computeCount) {
+export function getContactsForOutbreakId({outbreakId, contactsFilter, exposureFilter, lastElement, offset, visibilityScope}, computeCount) {
     return getPersonWithRelationsForOutbreakId({
         outbreakId,
         filter: contactsFilter,
         search: exposureFilter,
         lastElement: lastElement,
         offset,
-        personType: translations.personTypes.contacts
+        personType: translations.personTypes.contacts,
+        visibilityScope
     }, computeCount)
         .then((results) => {
             // console.log('results', results);
@@ -171,7 +172,7 @@ export function addExposureForContact(exposure, contact, periodOfFollowUp, userI
         .then(() => insertOrUpdateExposure(exposure))
 }
 
-function getRelationshipsForPerson(outbreakId, personId) {
+export function getRelationshipsForPerson(outbreakId, personId) {
     let query = {
         type: 'select',
         table: 'relationship',

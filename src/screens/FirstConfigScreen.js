@@ -101,7 +101,7 @@ class FirstConfigScreen extends Component {
 
     handleOnPressForward = () => {
         if (this.props.navigation) {
-            this.props.navigation.navigate('ManualConfigScreen', {
+            this.props.navigation.navigateDeprecated('ManualConfigScreen', {
                 allowBack: this.props.allowBack,
                 isMultipleHub: this.props.isMultipleHub
             });
@@ -111,7 +111,7 @@ class FirstConfigScreen extends Component {
     handlePressScanQR = () => {
         console.log("Press scan QR", this.props.allowBack, this.props.isMultipleHub);
         if (this.props.navigation) {
-            this.props.navigation.navigate('QRScanScreen', {
+            this.props.navigation.navigateDeprecated('QRScanScreen', {
                 pushNewScreen: this.pushNewScreen,
                 allowBack: this.props.allowBack,
                 isMultipleHub: this.props.isMultipleHub
@@ -130,7 +130,7 @@ class FirstConfigScreen extends Component {
     handlePressManual = () => {
         console.log("Here change screen", this.props.componentId, this.props.navigator);
         if (this.props.navigation) {
-            this.props.navigation.navigate('ManualConfigScreen', {
+            this.props.navigation.navigateDeprecated('ManualConfigScreen', {
                 isNewHub: true,
                 allowBack: this.props.allowBack,
                 isMultipleHub: this.props.isMultipleHub
@@ -148,7 +148,7 @@ class FirstConfigScreen extends Component {
                     this.props.setSyncState(null);
                     setTimeout(() => {
                         if (this.props.navigation) {
-                            this.props.navigation.navigate('ManualConfigScreen', {
+                            this.props.navigation.navigateDeprecated('ManualConfigScreen', {
                                 QRCodeInfo: QRCodeInfo,
                                 allowBack: allowBack,
                                 isNewHub: true,

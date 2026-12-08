@@ -12,7 +12,7 @@ import NavBarCustom from '../components/NavBarCustom';
 import config from '../utils/config';
 import {connect} from "react-redux";
 import {bindActionCreators, compose} from "redux";
-import {PagerScroll, TabBar, TabView} from 'react-native-tab-view';
+import {TabBar, TabView} from 'react-native-tab-view';
 import FollowUpsSingleContainer from '../containers/FollowUpsSingleContainer';
 import FollowUpsSingleQuestionnaireContainer from '../containers/FollowUpsSingleQuestionnaireContainer';
 import Breadcrumb from '../components/Breadcrumb';
@@ -48,6 +48,7 @@ class FollowUpsSingleScreen extends Component {
 
     constructor(props) {
         super(props);
+        this.menuRef = React.createRef();
 
         let routes = config.tabsValuesRoutes.followUpsSingle;
         this.preparedFields = prepareFieldsAndRoutes(this.props.outbreak, 'follow-ups', config.followUpsSingleScreen);
@@ -203,7 +204,7 @@ class FollowUpsSingleScreen extends Component {
                                 )) ? (
                                     <View>
                                         <Menu
-                                            ref="menuRef"
+                                            ref={this.menuRef}
                                             button={
                                                 <Ripple
                                                     style={[
@@ -258,18 +259,12 @@ class FollowUpsSingleScreen extends Component {
                     animationEnabled={Platform.OS === 'ios'}
                     onIndexChange={this.handleOnIndexChange}
                     renderScene={this.handleRenderScene}
-                    renderPager={this.handleRenderPager}
                     renderTabBar={this.handleRenderTabBar}
                     useNativeDriver
                 />
             </ViewHOC>
         );
     }
-
-    handleRenderPager = (props) => {
-        return (Platform.OS === 'ios') ? <PagerScroll {...props} swipeEnabled={false} animationEnabled={false} /> :
-            <PagerScroll {...props} swipeEnabled={false} animationEnabled={false} />
-    };
 
     // Please write here all the methods that are not react native lifecycle methods
     handlePressNavbarButton = () => {
@@ -849,7 +844,7 @@ class FollowUpsSingleScreen extends Component {
                                         // Always return to the Follow-ups list after a delete, rather
                                         // than popping back to whatever screen this follow-up happened
                                         // to be opened from (e.g. a Contact's follow-up history).
-                                        this.props.navigation.navigate(constants.appScreens.followUpScreen);
+                                        this.props.navigation.navigateDeprecated(constants.appScreens.followUpScreen);
                                     } else {
                                         Navigation.pop(this.props.componentId)
                                     }
@@ -915,11 +910,11 @@ class FollowUpsSingleScreen extends Component {
     };
 
     showMenu = () => {
-        this.refs.menuRef.show();
+        this.menuRef.current.show();
     };
 
     hideMenu = () => {
-        this.refs.menuRef.hide();
+        this.menuRef.current.hide();
     };
 
     handleOnPressDeceased = () => {

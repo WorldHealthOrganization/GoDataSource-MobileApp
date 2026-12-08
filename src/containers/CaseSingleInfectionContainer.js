@@ -4,7 +4,7 @@
 // Since this app is based around the material ui is better to use the components from
 // the material ui library, since it provides design and animations out of the box
 import React, {Component} from 'react';
-import {Alert, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {Alert, InteractionManager, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {calculateDimension, createDate, extractIdFromPouchId, getTranslation} from '../utils/functions';
 import config from '../utils/config';
 import {connect} from "react-redux";
@@ -18,6 +18,9 @@ import PermissionComponent from '../components/PermissionComponent';
 import constants from "../utils/constants";
 import styles from '../styles';
 import get from "lodash/get";
+import {LoaderScreen} from 'react-native-ui-lib';
+import {checkArrayAndLength} from "../utils/typeCheckingFunctions";
+import {getTeamsForUserRequest} from '../queries/user';
 
 class CaseSingleInfectionContainer extends Component {
 
@@ -25,9 +28,24 @@ class CaseSingleInfectionContainer extends Component {
     constructor(props) {
         super(props);
         this.state = {
+            interactionComplete: false,
+            teams: []
         };
     }
     // Please add here the react lifecycle methods that you need
+    componentDidMount() {
+        // teams are needed for the "Follow-up assigned team" dropdown; load them before rendering the cards,
+        // since CardComponent doesn't re-render when only the dropdown data changes
+        InteractionManager.runAfterInteractions(() => {
+            getTeamsForUserRequest((errorGetTeams, teams) => {
+                this.setState({
+                    interactionComplete: true,
+                    teams: checkArrayAndLength(teams) ? teams.map((e) => Object.assign({}, e, {teamId: extractIdFromPouchId(e._id, 'team')})) : []
+                });
+            });
+        });
+    }
+
     shouldComponentUpdate(nextProps, nextState) {
         if (nextProps.isEditMode !== this.props.isEditMode || nextProps.routeKey === 'infection') {
             return true;
@@ -40,6 +58,15 @@ class CaseSingleInfectionContainer extends Component {
     // and can slow down the app
     render() {
         // console.log('CaseSingleContainer render Infection');
+        if (!this.state.interactionComplete) {
+            return (
+                <LoaderScreen
+                    overlay={true}
+                    loaderColor={styles.primaryColor}
+                    backgroundColor={'rgba(255, 255, 255, 0.8)'} />
+            )
+        }
+
         return (
             <View style={{ flex: 1 }}>
                 <View style={style.container}>
@@ -400,6 +427,8 @@ class CaseSingleInfectionContainer extends Component {
                 //.filter((o) => {return o.value !== ''});
             return returnedValue;
                 // .map()
+        } else if (item.id === 'followUpTeamId') {
+            return this.state.teams.map((e) => { return {label: e.name, value: e.teamId} });
         } else {
             return [];
         }
@@ -416,7 +445,13 @@ class CaseSingleInfectionContainer extends Component {
                     getTranslation(this.props.case.vaccinesReceived[index][item.id], this.props.translation) : '';
             }
         }
-        return this.props.case && this.props.case[item.id] ? getTranslation(this.props.case[item.id], this.props.translation) : '';
+        if (item.id === 'followUpTeamId') {
+            const team = this.state.teams.find((e) => e.teamId === get(this.props, 'case.followUpTeamId', null));
+            return team ? team.name : '';
+        }
+        // get() so that nested ids (e.g. 'followUp.status') are resolved as paths
+        const fieldValue = get(this.props.case, item.id, null);
+        return fieldValue ? getTranslation(fieldValue, this.props.translation) : '';
     };
 
     handleNextButton = () => {

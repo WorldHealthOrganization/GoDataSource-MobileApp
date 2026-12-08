@@ -4,7 +4,8 @@ import get from 'lodash/get';
 import debounce from 'lodash/debounce';
 import union from 'lodash/union';
 import {createDate, createStackFromComponent} from '../../utils/functions';
-import {extractIdFromPouchId, extractMainAddress, getTranslation, navigation} from "../../utils/functions";
+import {extractIdFromPouchId, extractMainAddress, getDescendantLocationIds, getTranslation, navigation} from "../../utils/functions";
+import {getDataVisibilityScope} from '../../utils/dataVisibility';
 import RNExitApp from "react-native-exit-app";
 import translations from "../../utils/translations";
 import constants, {PERMISSIONS_CONTACT_OF_CONTACT} from '../../utils/constants';
@@ -193,6 +194,29 @@ export function enhanceListWithGetData(methodForGettingData, screenType) {
                     default:
                         break;
                 }
+
+                // Team-based visibility (Geographic Restrictions, see utils/dataVisibility.js): applied by every list
+                // query on top of the user's own filters, which can only narrow it down
+                filter.visibilityScope = getDataVisibilityScope({
+                    outbreak: this.props.outbreak,
+                    user: this.props.user,
+                    teams: this.props.teams,
+                    locationsList: this.props.location
+                });
+
+                // Expand any selected location (e.g. a Province) to include all of its
+                // descendant location ids, so filtering matches records anywhere under
+                // it rather than only records with that exact location id.
+                // Works on a copy: the screen's filter state must keep only what the user picked.
+                ['contactsFilter', 'casesFilter', 'eventsFilter'].forEach((filterKey) => {
+                    const manualSelection = get(filter, `${filterKey}.selectedLocations`, null);
+                    if (Array.isArray(manualSelection) && manualSelection.length > 0) {
+                        filter[filterKey] = Object.assign({}, filter[filterKey], {
+                            selectedLocations: getDescendantLocationIds(this.props.location, manualSelection)
+                        });
+                    }
+                });
+
                 if (isRefresh){
                     filter.offset = 0
                 }
@@ -207,7 +231,7 @@ export function enhanceListWithGetData(methodForGettingData, screenType) {
                         // Why the timeout?
                         setTimeout(() => {
                             if (this.props.navigation) {
-                                this.props.navigation.navigate(this.props.addScreen, {
+                                this.props.navigation.navigateDeprecated(this.props.addScreen, {
                                     isNew: true,
                                     refresh: this.refresh
                                 });
@@ -358,7 +382,7 @@ export function enhanceListWithGetData(methodForGettingData, screenType) {
             onPressFilter = () => {
                 // const activeFilters = (this.state.mainFilter && Object.keys(this.state.mainFilter).length !== 0) ? this.state.mainFilter :
                 if (this.props.navigation) {
-                    this.props.navigation.navigate(constants.appScreens.filterScreen, {
+                    this.props.navigation.navigateDeprecated(constants.appScreens.filterScreen, {
                         activeFilters: this.state.mainFilter,
                         onApplyFilters: this.setMainFilter,
                         screen: screenType
@@ -401,7 +425,7 @@ export function enhanceListWithGetData(methodForGettingData, screenType) {
                         break;
                 }
                 if (forwardScreen && this.props.navigation) {
-                    this.props.navigation.navigate(forwardScreen, forwardProps);
+                    this.props.navigation.navigateDeprecated(forwardScreen, forwardProps);
                 }
             };
 
@@ -409,7 +433,7 @@ export function enhanceListWithGetData(methodForGettingData, screenType) {
                 let forwardScreen = this.computeForwardScreen('onPressAddExposure');
                 if (screenType === 'CasesScreen') {
                     if (this.props.navigation) {
-                         this.props.navigation.navigate(forwardScreen, {
+                         this.props.navigation.navigateDeprecated(forwardScreen, {
                                 isNew: true,
                                 type: translations.personTypes.cases,
                                 addContactFromCasesScreen: true,
@@ -421,7 +445,7 @@ export function enhanceListWithGetData(methodForGettingData, screenType) {
                     }
                 } else if (screenType === 'EventsScreen'){
                     if (this.props.navigation) {
-                         this.props.navigation.navigate(forwardScreen, {
+                         this.props.navigation.navigateDeprecated(forwardScreen, {
                                 isNew: true,
                                 type: translations.personTypes.events,
                                 addContactFromCasesScreen: true,
@@ -439,7 +463,7 @@ export function enhanceListWithGetData(methodForGettingData, screenType) {
                             type = "ContactOfContact";
                         }
                         if (this.props.navigation) {
-                            this.props.navigation.navigate(forwardScreen, {
+                            this.props.navigation.navigateDeprecated(forwardScreen, {
                                 [dataToForwardType]: dataToForward,
                                 type: type,
                                 refresh: this.refresh
@@ -453,7 +477,7 @@ export function enhanceListWithGetData(methodForGettingData, screenType) {
                 let forwardScreen = this.computeForwardScreen('onPressCenterButton');
                 if (screenType === 'CasesScreen' || screenType === 'EventsScreen') {
                     if (this.props.navigation) {
-                        this.props.navigation.navigate(forwardScreen, {
+                        this.props.navigation.navigateDeprecated(forwardScreen, {
                              isNew: false,
                              refresh: this.refresh,
                              case: caseData,
@@ -463,7 +487,7 @@ export function enhanceListWithGetData(methodForGettingData, screenType) {
                 }
                 if (screenType === 'ContactsScreen') {
                     if (this.props.navigation) {
-                        this.props.navigation.navigate(forwardScreen, {
+                        this.props.navigation.navigateDeprecated(forwardScreen, {
                                 isNew: true,
                                 type: 'ContactOfContact',
                                 addContactFromCasesScreen: true,
@@ -476,7 +500,7 @@ export function enhanceListWithGetData(methodForGettingData, screenType) {
                 }
                 if (screenType === constants.appScreens.contactsOfContactsScreen) {
                     if (this.props.navigation) {
-                         this.props.navigation.navigate(forwardScreen, {
+                         this.props.navigation.navigateDeprecated(forwardScreen, {
                                 isNew: false,
                                 isEditMode: true,
                                 contact: caseData,

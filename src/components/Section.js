@@ -10,7 +10,7 @@ import styles from '../styles';
 // Since this app is based around the material ui is better to use the components from
 // the material ui library, since it provides design and animations out of the box
 
-Section = React.memo(({label, hasBorderBottom, borderBottomColor, containerStyle, translation, labelSize, textStyle}) => {
+Section = React.memo(({label = 'Test', hasBorderBottom = false, borderBottomColor = styles.separatorColor, containerStyle = {}, translation, labelSize = 'large', textStyle = {}}) => {
     let labelStyle = null;
     switch (labelSize) {
         case 'medium':
@@ -81,13 +81,5 @@ Section.propTypes = {
     textStyle: PropTypes.object
 };
 
-Section.defaultProps = {
-    label: 'Test',
-    hasBorderBottom: false,
-    borderBottomColor: styles.separatorColor,
-    containerStyle: {},
-    labelSize: 'large',
-    textStyle: {}
-};
 
 export default Section;

@@ -1,0 +1,62 @@
+diff --git a/node_modules/react-native-keyboard-manager/ios/ReactNativeKeyboardManager/RCTBaseTextInputView+Hack.h b/node_modules/react-native-keyboard-manager/ios/ReactNativeKeyboardManager/RCTBaseTextInputView+Hack.h
+index 266e857..54c426f 100644
+--- a/node_modules/react-native-keyboard-manager/ios/ReactNativeKeyboardManager/RCTBaseTextInputView+Hack.h
++++ b/node_modules/react-native-keyboard-manager/ios/ReactNativeKeyboardManager/RCTBaseTextInputView+Hack.h
+@@ -22,6 +22,7 @@
+ 
+ @import Foundation;
+ 
++#ifndef RCT_REMOVE_LEGACY_ARCH
+ #import <React/RCTBaseTextInputView.h>
+ 
+ @interface RCTBaseTextInputView (Hack)
+@@ -30,3 +31,5 @@
+ - (void)setDefaultInputAccessoryView_backup;
+ 
+ @end
++
++#endif // RCT_REMOVE_LEGACY_ARCH
+diff --git a/node_modules/react-native-keyboard-manager/ios/ReactNativeKeyboardManager/RCTBaseTextInputView+Hack.m b/node_modules/react-native-keyboard-manager/ios/ReactNativeKeyboardManager/RCTBaseTextInputView+Hack.m
+index 14aad37..84b4d05 100644
+--- a/node_modules/react-native-keyboard-manager/ios/ReactNativeKeyboardManager/RCTBaseTextInputView+Hack.m
++++ b/node_modules/react-native-keyboard-manager/ios/ReactNativeKeyboardManager/RCTBaseTextInputView+Hack.m
+@@ -24,6 +24,8 @@
+ 
+ #import "RCTBaseTextInputView+Hack.h"
+ 
++#ifndef RCT_REMOVE_LEGACY_ARCH
++
+ @implementation RCTBaseTextInputView (Hack)
+ 
+ - (void)setDefaultInputAccessoryView_avoid {
+@@ -40,3 +42,5 @@ - (void)setDefaultInputAccessoryView_backup {
+ }
+ 
+ @end
++
++#endif // RCT_REMOVE_LEGACY_ARCH
+diff --git a/node_modules/react-native-keyboard-manager/ios/ReactNativeKeyboardManager/ReactNativeKeyboardManager.m b/node_modules/react-native-keyboard-manager/ios/ReactNativeKeyboardManager/ReactNativeKeyboardManager.m
+index ac7a1fb..b025345 100644
+--- a/node_modules/react-native-keyboard-manager/ios/ReactNativeKeyboardManager/ReactNativeKeyboardManager.m
++++ b/node_modules/react-native-keyboard-manager/ios/ReactNativeKeyboardManager/ReactNativeKeyboardManager.m
+@@ -29,7 +29,9 @@
+ #import <React/RCTLog.h>
+ #import <React/RCTRootView.h>
+ 
++#ifndef RCT_REMOVE_LEGACY_ARCH
+ #import <React/RCTBaseTextInputView.h>
++#endif
+ 
+ @implementation RCTConvert(IQAutoToolbarManageBehavior)
+ 
+@@ -53,8 +55,10 @@ - (instancetype)init
+ {
+     self = [super init];
+     if (self) {
++#ifndef RCT_REMOVE_LEGACY_ARCH
+         Swizzle([RCTBaseTextInputView class], @selector(setDefaultInputAccessoryView_backup), @selector(setDefaultInputAccessoryView));
+         Swizzle([RCTBaseTextInputView class], @selector(setDefaultInputAccessoryView), @selector(setDefaultInputAccessoryView_avoid));
++#endif
+         
+         // set LayoutIfNeededOnUpdate to YES to prevent problems with SateArea
+         // https://github.com/hackiftekhar/IQKeyboardManager/issues/1687#issuecomment-721618667

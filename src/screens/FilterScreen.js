@@ -2,7 +2,7 @@ import React, {Component} from 'react';
 import {Animated, Platform, StyleSheet, View} from 'react-native';
 import {connect} from "react-redux";
 import {bindActionCreators} from "redux";
-import {PagerScroll, TabBar, TabView} from 'react-native-tab-view';
+import {TabBar, TabView} from 'react-native-tab-view';
 import cloneDeep from 'lodash/cloneDeep';
 import get from 'lodash/get';
 import NavBarCustom from '../components/NavBarCustom';
@@ -210,7 +210,6 @@ class FilterScreen extends Component {
                     animationEnabled={Platform.OS === 'ios'}
                     navigationState={this.state}
                     renderScene={this.handleRenderScene}
-                    renderPager={this.handleRenderPager}
                     renderTabBar={this.handleRenderTabBar}
                     onIndexChange={this.handleOnIndexChange}
                 />
@@ -220,11 +219,6 @@ class FilterScreen extends Component {
 
 
     // Render stuff
-    handleRenderPager = (props) => {
-        return (Platform.OS === 'ios') ? <PagerScroll {...props} swipeEnabled={false} animationEnabled={false} /> :
-            <PagerScroll {...props} swipeEnabled={false} animationEnabled={false} />
-    };
-
     handleRenderScene = ({ route }) => {
         const { configFilterScreen, filter, index, sortCriteriaDropDownItems, sortOrderDropDownItems } = this.state;
 

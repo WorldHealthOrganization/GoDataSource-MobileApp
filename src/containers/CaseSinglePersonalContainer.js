@@ -4,8 +4,8 @@
 // Since this app is based around the material ui is better to use the components from
 // the material ui library, since it provides design and animations out of the box
 import React, {Component} from 'react';
-import {Alert, ScrollView, StyleSheet, Text, View} from 'react-native';
-import {calculateDimension, createDate, getTranslation} from '../utils/functions';
+import {Alert, InteractionManager, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {calculateDimension, createDate, extractIdFromPouchId, getTranslation} from '../utils/functions';
 import config from '../utils/config';
 import {connect} from "react-redux";
 import CardComponent from '../components/CardComponent';
@@ -16,7 +16,9 @@ import _ from 'lodash';
 import TopContainerButtons from "../components/TopContainerButtons";
 import PermissionComponent from '../components/PermissionComponent';
 import constants from "../utils/constants";
-import {checkArray} from "../utils/typeCheckingFunctions";
+import {checkArray, checkArrayAndLength} from "../utils/typeCheckingFunctions";
+import {LoaderScreen} from 'react-native-ui-lib';
+import {getUsersRequest} from '../queries/user';
 import styles from '../styles';
 
 class CaseSinglePersonalContainer extends Component {
@@ -25,10 +27,33 @@ class CaseSinglePersonalContainer extends Component {
     constructor(props) {
         super(props);
         this.state = {
+            interactionComplete: false,
+            users: []
         };
     }
 
     // Please add here the react lifecycle methods that you need
+    componentDidMount() {
+        // users are needed for the "Assigned user" dropdown; load them before rendering the cards,
+        // since CardComponent doesn't re-render when only the dropdown data changes
+        InteractionManager.runAfterInteractions(() => {
+            getUsersRequest()
+                .then((users) => {
+                    this.setState({
+                        interactionComplete: true,
+                        users: checkArrayAndLength(users) ? users.map((e) => Object.assign({}, e, {userId: extractIdFromPouchId(e._id, 'user')})) : []
+                    });
+                })
+                .catch((errorGetUsers) => {
+                    console.log('Error while getting users: ', errorGetUsers);
+                    this.setState({
+                        interactionComplete: true,
+                        users: []
+                    });
+                });
+        });
+    }
+
     shouldComponentUpdate(nextProps, nextState) {
         let should = false;
         if (nextProps.isEditMode !== this.props.isEditMode || nextProps.routeKey === 'personal') {
@@ -41,6 +66,15 @@ class CaseSinglePersonalContainer extends Component {
     // because this will be called whenever there is a new setState call
     // and can slow down the app
     render() {
+        if (!this.state.interactionComplete) {
+            return (
+                <LoaderScreen
+                    overlay={true}
+                    loaderColor={styles.primaryColor}
+                    backgroundColor={'rgba(255, 255, 255, 0.8)'} />
+            )
+        }
+
         return (
             <View style={{ flex: 1 }}>
                 <View style={style.container}>
@@ -177,6 +211,8 @@ class CaseSinglePersonalContainer extends Component {
 
         if (item.type === 'SwitchInput' && this.props?.case?.[item.id] !== undefined) {
             value = this.props.case[item.id]
+        } else if (item.type === 'DatePicker' && item.objectType === 'Case') {
+            value = _.get(this.props, ['case', item.id], null);
         } else {
             value = this.computeValueForCasesSingleScreen(item, cardIndex);
         }
@@ -250,6 +286,19 @@ class CaseSinglePersonalContainer extends Component {
                 .sort((a, b) => { return a.order - b.order; })
                 .map((o) => { return { value: getTranslation(o.value, this.props.translation), id: o.value } })
         }
+
+        if (item.id === 'responsibleUserId') {
+            // same rule as the web app: users without outbreak restrictions, or restricted to the current outbreak
+            const outbreakId = _.get(this.props, 'outbreak._id', null);
+            return this.state.users
+                .filter((e) => !e.deleted && (!checkArrayAndLength(e.outbreakIds) || e.outbreakIds.includes(outbreakId)))
+                .map((e) => { return {label: this.computeUserName(e), value: e.userId} })
+                .sort((a, b) => a.label.localeCompare(b.label));
+        }
+    };
+
+    computeUserName = (user) => {
+        return _.trim(`${_.get(user, 'firstName', '') || ''} ${_.get(user, 'lastName', '') || ''}`);
     };
 
     computeValueForCasesSingleScreen = (item, index) => {
@@ -263,6 +312,10 @@ class CaseSinglePersonalContainer extends Component {
             if (this.props.case && this.props.case[item.id] !== null && this.props.case[item.id] !== undefined) {
                 return this.props.case[item.id]
             }
+        } else if (item.id === 'responsibleUserId') {
+            // deleted users are kept in the list so that an already assigned (now deleted) user is still displayed
+            const responsibleUser = this.state.users.find((e) => e.userId === _.get(this.props, 'case.responsibleUserId', null));
+            return responsibleUser ? this.computeUserName(responsibleUser) : '';
         } else {
             return getTranslation(_.get(this.props, `case[${item.id}]`, ' '), this.props.translation);
         }

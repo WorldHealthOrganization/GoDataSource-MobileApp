@@ -6,7 +6,7 @@ export function navigateTo(screen, params = {}) {
     return;
   }
 
-  navigationRef.current.navigate(screen, params);
+  navigationRef.current.navigateDeprecated(screen, params);
 }
 
 export function resetTo(screen, params = {}) {

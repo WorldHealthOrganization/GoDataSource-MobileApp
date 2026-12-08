@@ -7,7 +7,7 @@ import Navigation from '../navigation/wixNavigationShim';
 import React, {Component} from 'react';
 import geolocation from '@react-native-community/geolocation';
 import {Alert, Animated, BackHandler, Dimensions, Keyboard, Platform, StyleSheet, View} from 'react-native';
-import {PagerAndroid, PagerPan, PagerScroll, TabBar, TabView} from 'react-native-tab-view';
+import {TabBar, TabView} from 'react-native-tab-view';
 import {connect} from "react-redux";
 import {bindActionCreators, compose} from "redux";
 import NavBarCustom from '../components/NavBarCustom';
@@ -30,6 +30,7 @@ import {
     updateCase
 } from '../actions/cases';
 import {saveSelectedScreen} from "../actions/app";
+import {getCascadeDeletePreviewForParent, executeCascadeDeleteForParent} from "../actions/cascadeDelete";
 import {
     calculateDimension,
     checkRequiredQuestions,
@@ -40,8 +41,7 @@ import {
     getTranslation,
     mapAnswers,
     reMapAnswers,
-    updateRequiredFields
-} from '../utils/functions';
+    updateRequiredFields, stripHtmlTags} from '../utils/functions';
 import moment from 'moment/min/moment.min';
 import translations from '../utils/translations'
 import ElevatedView from 'react-native-elevated-view';
@@ -69,6 +69,7 @@ class CaseSingleScreen extends Component {
 
     constructor(props) {
         super(props);
+        this.menuRef = React.createRef();
 
         // Process what the tab contents will be based on
         let routes = this.props.isNew ?
@@ -258,7 +259,7 @@ class CaseSingleScreen extends Component {
                 {
                     text: 'Yes', onPress: () => {
                         if (this.props.isAddFromNavigation) {
-                            if (this.props.navigation) this.props.navigation.navigate('CasesScreen');
+                            if (this.props.navigation) this.props.navigation.navigateDeprecated('CasesScreen');
                         } else {
                             if (this.props.navigation) this.props.navigation.goBack();
                         }
@@ -272,7 +273,7 @@ class CaseSingleScreen extends Component {
             ])
         } else {
             if (this.props.isAddFromNavigation) {
-                 if (this.props.navigation) this.props.navigation.navigate('CasesScreen');
+                 if (this.props.navigation) this.props.navigation.navigateDeprecated('CasesScreen');
             } else {
                  if (this.props.navigation) this.props.navigation.goBack();
             }
@@ -334,7 +335,7 @@ class CaseSingleScreen extends Component {
                                 )) && this.props.case && !this.props.isNew) ? (
                                     <View>
                                         <Menu
-                                            ref="menuRef"
+                                            ref={this.menuRef}
                                             button={
                                                 <Ripple
                                                     style={[
@@ -403,7 +404,6 @@ class CaseSingleScreen extends Component {
                     onIndexChange={this.handleOnIndexChange}
                     renderScene={this.handleRenderScene}
                     renderTabBar={this.handleRenderTabBar}
-                    renderPager={this._renderPager}
                     initialLayout={initialLayout}
                     swipeEnabled={this.props.isNew ? false : true}
                 />
@@ -419,35 +419,56 @@ class CaseSingleScreen extends Component {
     };
 
     handleOnPressDelete = () => {
-        // console.log("### handleOnPressDelete");
-        Alert.alert(getTranslation(translations.alertMessages.alertLabel, this.props.translation), getTranslation(translations.alertMessages.areYouSureDelete, this.props.translation), [
-            {
-                text: getTranslation(translations.alertMessages.yesButtonLabel, this.props.translation),
-                onPress: () => {
-                    this.hideMenu();
-                    this.setState({
-                        deletePressed: true
-                    }, () => {
-                        // console.log("### existing filters: ", this.props.filter);
-                        // this.props.deleteLabResult(this.props.outbreak.id, this.state.contact.id, this.state.item.id, this.props.filter, this.props.user.token);
-                        this.setState(prevState => ({
-                            case: Object.assign({}, prevState.case, {
-                                deleted: true,
-                                deletedAt: createDate().toISOString()
+        let caseId = _.get(this.state, 'case._id', null);
+        let outbreakId = _.get(this.props, 'outbreak._id', null);
+        let caseName = `${_.get(this.state, 'case.firstName', '')} ${_.get(this.state, 'case.lastName', '')}`.trim();
+
+        getCascadeDeletePreviewForParent(caseId, outbreakId, translations.personTypes.cases)
+            .then((preview) => {
+                let numberOfContacts = preview.isolatedContacts.length;
+                let message = numberOfContacts > 0 ?
+                    getTranslation(translations.alertMessages.confirmDeleteCaseWithExposedContacts, this.props.translation)
+                        .replace('{{name}}', caseName)
+                        .replace('{{numberOfContacts}}', String(numberOfContacts)) :
+                    getTranslation(translations.alertMessages.confirmDeleteCase, this.props.translation)
+                        .replace('{{name}}', caseName);
+
+                Alert.alert(getTranslation(translations.alertMessages.alertLabel, this.props.translation), stripHtmlTags(message), [
+                    {
+                        text: getTranslation(translations.alertMessages.okButtonLabel, this.props.translation),
+                        onPress: () => {
+                            this.hideMenu();
+                            this.setState({
+                                deletePressed: true
+                            }, () => {
+                                executeCascadeDeleteForParent(caseId, outbreakId, preview)
+                                    .then(() => {
+                                        this.setState(prevState => ({
+                                            case: Object.assign({}, prevState.case, {
+                                                deleted: true,
+                                                deletedAt: createDate().toISOString()
+                                            })
+                                        }), () => {
+                                            this.handleOnPressSave();
+                                        })
+                                    })
+                                    .catch((errorCascadeDelete) => {
+                                        console.log('Error cascade-deleting case dependents: ', errorCascadeDelete);
+                                    });
                             })
-                        }), () => {
-                            this.handleOnPressSave();
-                        })
-                    })
-                }
-            },
-            {
-                text: getTranslation(translations.alertMessages.cancelButtonLabel, this.props.translation),
-                onPress: () => {
-                    this.hideMenu();
-                }
-            }
-        ])
+                        }
+                    },
+                    {
+                        text: getTranslation(translations.alertMessages.cancelButtonLabel, this.props.translation),
+                        onPress: () => {
+                            this.hideMenu();
+                        }
+                    }
+                ])
+            })
+            .catch((errorPreview) => {
+                console.log('Error computing cascade-delete preview for case: ', errorPreview);
+            });
     };
 
     //Index change for TabBar
@@ -507,34 +528,6 @@ class CaseSingleScreen extends Component {
                 bounces={true}
             />
         )
-    };
-
-    _renderPager = (props) => {
-        switch (Platform.OS) {
-            case 'ios':
-                return (
-                    <PagerScroll
-                        {...props}
-                        animationEnabled={false}
-                        swipeEnabled={false}
-                    />
-                );
-            case 'android':
-                return (
-                    <PagerAndroid
-                        {...props}
-                        animationEnabled={false}
-                        swipeEnabled={false}
-                    />
-                );
-            default:
-                return (
-                    <PagerPan
-                        {...props}
-                        swipeEnabled={false}
-                    />
-                );
-        }
     };
 
     //Render label for TabBar
@@ -998,7 +991,7 @@ class CaseSingleScreen extends Component {
                                          // Always return to the Cases list after a delete (or after adding
                                          // from navigation), rather than going back to whatever screen this
                                          // case happened to be opened from.
-                                         if (this.props.navigation) this.props.navigation.navigate('CasesScreen');
+                                         if (this.props.navigation) this.props.navigation.navigateDeprecated('CasesScreen');
                                     } else {
                                          if (this.props.navigation) this.props.navigation.goBack();
                                     }
@@ -1024,7 +1017,7 @@ class CaseSingleScreen extends Component {
                         if (this.props.selectedScreen !== sideMenuKeys[3]) {
                             this.props.saveSelectedScreen(sideMenuKeys[3]);
                         }
-                        if (this.props.navigation) this.props.navigation.navigate('CasesScreen');
+                        if (this.props.navigation) this.props.navigation.navigateDeprecated('CasesScreen');
                     }
                 },
                 {
@@ -1040,7 +1033,7 @@ class CaseSingleScreen extends Component {
             if (this.props.selectedScreen !== sideMenuKeys[3]) {
                 this.props.saveSelectedScreen(sideMenuKeys[3]);
             }
-            if (this.props.navigation) this.props.navigation.navigate('CasesScreen');
+            if (this.props.navigation) this.props.navigation.navigateDeprecated('CasesScreen');
         }
     };
 
@@ -1202,7 +1195,7 @@ class CaseSingleScreen extends Component {
     handleOnPressEditExposure = (relation, index) => {
         _.set(relation || {}, 'contactData.fullName', computeFullName(_.get(relation, 'contactData', null)));
         if (this.props.navigation) {
-            this.props.navigation.navigate('RelationshipScreen', {
+            this.props.navigation.navigateDeprecated('RelationshipScreen', {
                 exposure: _.get(relation, 'relationshipData', null),
                 selectedExposure: _.get(relation, 'contactData', null),
                 contact: this.props.isNew ? null : this.props.contact,
@@ -1456,17 +1449,22 @@ class CaseSingleScreen extends Component {
 
     // show/hide Menu
     showMenu = () => {
-        if (this.refs.menuRef) {
-            this.refs.menuRef.show();
+        if (this.menuRef.current) {
+            this.menuRef.current.show();
         }
     };
     hideMenu = () => {
         // this.refs['menuRef'].hide();
-        if (this.refs.menuRef) {
-            this.refs.menuRef.hide();
+        if (this.menuRef.current) {
+            this.menuRef.current.hide();
         }
     };
 
+
+    // Fields guarded by a permissionsList are hidden from users without those permissions, so they can't be required
+    hasFieldPermission = (field) => {
+        return !checkArrayAndLength(field.permissionsList) || checkArrayAndLength(lodashIntersect(field.permissionsList, this.props.role));
+    };
 
     // Check required fields functions
     checkRequiredFieldsPersonalInfo = () => {
@@ -1476,7 +1474,7 @@ class CaseSingleScreen extends Component {
         for (let i = 0; i < this.preparedFields.personal.length; i++) {
             for (let j = 0; j < this.preparedFields.personal[i].fields.length; j++) {
                 const field = this.preparedFields.personal[i].fields[j];
-                if (field.isRequired && !this.state.case[field.id] &&
+                if (field.isRequired && !lodashGet(this.state.case, field.id) && this.hasFieldPermission(field) &&
                     !(field.id === 'pregnancyStatus' && (this.state.case?.gender === translations.localTranslationTokens.male)) &&
                     field.id !== 'visualId'
                 ) {
@@ -1521,7 +1519,7 @@ class CaseSingleScreen extends Component {
         for (let i = 0; i < this.preparedFields.infection.length; i++) {
             for (let j = 0; j < this.preparedFields.infection[i].fields.length; j++) {
                 const field = this.preparedFields.infection[i].fields[j];
-                if (field.isRequired && !this.state.case[field.id]) {
+                if (field.isRequired && !lodashGet(this.state.case, field.id) && this.hasFieldPermission(field)) {
                     if (!(field.id === 'dateOfOnset' && _.get(this.props, 'isDateOfOnsetRequired', null) === false) &&
                         !((field.id === 'safeBurial' || field.id === 'dateOfBurial' || field.id === 'burialLocationId' || field.id === 'burialPlaceName') &&
                             (this.state.case.outcomeId !== config.caseFieldsForHardCodeCheck.outcomeIdDeceasedValue))
@@ -1903,9 +1901,13 @@ class CaseSingleScreen extends Component {
     };
     onChangeDropDown = (value, id, objectTypeOrIndex, objectType) => {
         if (objectTypeOrIndex === 'Case') {
+            const newValue = value && value.value !== undefined ? value.value : value;
             this.setState(
                 (prevState) => ({
-                    case: Object.assign({}, prevState.case, {[id]: value && value.value !== undefined ? value.value : value}),
+                    // 'followUp.status' is nested; keep the rest of the follow-up data (start/end dates etc.)
+                    case: id === 'followUp.status' ?
+                        Object.assign({}, prevState.case, {followUp: Object.assign({}, prevState.case.followUp, {status: newValue})}) :
+                        Object.assign({}, prevState.case, {[id]: newValue}),
                     isModified: true
                 }), () => {
                     // console.log("onChangeDropDown", id, " ", value, " ", this.state.case);

@@ -53,8 +53,8 @@ class PermissionComponent extends Component {
 
 PermissionComponent.propTypes = {
     render: PropTypes.func.isRequired,
-    permissionsList: PropTypes.arrayOf(PropTypes.oneOf(PropTypes.string, PropTypes.array)).isRequired,
-    outbreakPermissions: PropTypes.arrayOf(PropTypes.oneOf(PropTypes.string, PropTypes.array)),
+    permissionsList: PropTypes.arrayOf(PropTypes.oneOfType([PropTypes.string, PropTypes.array])).isRequired,
+    outbreakPermissions: PropTypes.arrayOf(PropTypes.oneOfType([PropTypes.string, PropTypes.array])),
     alternativeRender: PropTypes.func,
 };
 

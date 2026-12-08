@@ -439,7 +439,7 @@ class RelationshipScreen extends Component {
         }
 
         if (this.props.navigation) {
-            this.props.navigation.navigate('HelpScreen', {
+            this.props.navigation.navigateDeprecated('HelpScreen', {
                 pageAskingHelpFrom: pageAskingHelpFrom
             });
         }

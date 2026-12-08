@@ -138,6 +138,11 @@ const caseSingleScreen = {
     isDateOfReportingApproximate: 'LNG_CASE_FIELD_LABEL_IS_DATE_OF_REPORTING_APPROXIMATE',
     transferRefused: 'LNG_CASE_FIELD_LABEL_TRANSFER_REFUSED',
     riskReason: 'LNG_CASE_FIELD_LABEL_RISK_REASON',
+    responsibleUserId: 'LNG_CASE_FIELD_LABEL_RESPONSIBLE_USER_ID',
+    investigationStatus: 'LNG_CASE_FIELD_LABEL_INVESTIGATION_STATUS',
+    dateInvestigationCompleted: 'LNG_CASE_FIELD_LABEL_DATE_INVESTIGATION_COMPLETED',
+    followUpTeamId: 'LNG_CASE_FIELD_LABEL_FOLLOW_UP_TEAM_ID',
+    followUpFinalStatus: 'LNG_CONTACT_FIELD_LABEL_FOLLOW_UP_STATUS',
 
     pregnancyStatus: 'LNG_MOBILE_CASE_FIELD_LABEL_PREGNANCY_STATUS',
 
@@ -378,6 +383,13 @@ const alertMessages = {
     warningLabel: 'LNG_DIALOG_WARNING_TITLE_LABEL',
     saveAnywayLabel: 'LNG_DIALOG_SAVE_ANYWAY_LABEL',
     areYouSureDelete: 'LNG_DIALOG_CONFIRM_DELETE_ITEM',
+
+    // cascade-deletion confirmation (mirrors web app wording)
+    confirmDeleteCase: 'LNG_DIALOG_CONFIRM_DELETE_CASE',
+    confirmDeleteCaseWithExposedContacts: 'LNG_DIALOG_CONFIRM_DELETE_CASE_WITH_EXPOSED_CONTACTS',
+    confirmDeleteEvent: 'LNG_DIALOG_CONFIRM_DELETE_EVENT',
+    confirmDeleteEventWithExposedContacts: 'LNG_DIALOG_CONFIRM_DELETE_EVENT_WITH_EXPOSED_CONTACTS',
+    confirmDeleteContact: 'LNG_DIALOG_CONFIRM_DELETE_CONTACT',
 
     invalidMaskAlert: 'LNG_CONTACT_OF_CONTACT_FIELD_LABEL_VISUAL_ID_DESCRIPTION',
 

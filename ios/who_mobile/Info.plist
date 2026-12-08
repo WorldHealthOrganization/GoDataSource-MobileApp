@@ -50,7 +50,7 @@
 		</dict>
 	</dict>
 	<key>NSAppleMusicUsageDescription</key>
-	<string>Some description</string>
+	<string>Go.Data does not use your media library.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Camera is needed in order to scan QR code</string>
 	<key>NSFaceIDUsageDescription</key>
@@ -62,9 +62,11 @@
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Your location is needed to retrieve contacts/cases' coordinates</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Some description</string>
+	<string>Go.Data needs access to your photo library to save files you export from the app.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Some description</string>
+	<string>Go.Data needs access to your photo library to select files to use in the app.</string>
+	<key>RCTNewArchEnabled</key>
+	<true/>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Roboto-ThinItalic.ttf</string>
@@ -105,7 +107,7 @@
 	<string>LaunchScreen</string>
 	<key>UIRequiredDeviceCapabilities</key>
 	<array>
-		<string>armv7</string>
+		<string>arm64</string>
 	</array>
 	<key>UIRequiresFullScreen</key>
 	<true/>

@@ -86,7 +86,7 @@ class AnimatedListView extends Component {
             <AnimatedFlatList
                 ref={this.animatedFlatList}
                 data={Array.isArray(this.props.data) ? this.props.data : []}
-                extraData={this.props.extraData}
+                extraData={this.getExtraData(this.props.extraData, this.props.loaderState)}
                 renderItem={this.renderItem}
                 keyExtractor={this.keyExtractor}
                 ItemSeparatorComponent={this.renderSeparatorComponent}
@@ -515,6 +515,15 @@ class AnimatedListView extends Component {
         )
     };
 
+    // FlatList is pure, so loaderState has to be part of extraData for the empty message to update;
+    // keep the same object while nothing changed so the list doesn't re-render needlessly
+    getExtraData = (extraData, loaderState) => {
+        if (!this.extraDataCache || this.extraDataCache.extraData !== extraData || this.extraDataCache.loaderState !== loaderState) {
+            this.extraDataCache = {extraData, loaderState};
+        }
+        return this.extraDataCache;
+    };
+
     listEmptyComponent = () => {
         let message = null;
         switch (this.props.dataType) {
@@ -541,9 +550,14 @@ class AnimatedListView extends Component {
         }
         return (
             <View style={[style.emptyComponent, { height: calculateDimension((667 - 152), true, this.props.screenSize) }]}>
-                <Text style={style.emptyComponentTextView}>
-                    {getTranslation(message, this.props.translation)}
-                </Text>
+                {
+                    // While the list is still loading it is empty too; only say "no records" once loading is done
+                    this.props.loaderState ? null : (
+                        <Text style={style.emptyComponentTextView}>
+                            {getTranslation(message, this.props.translation)}
+                        </Text>
+                    )
+                }
             </View>
         )
     };
@@ -689,7 +703,8 @@ function mapStateToProps(state) {
     return {
         screenSize: state.app.screenSize,
         translation: state.app.translation,
-        outbreak: state.outbreak
+        outbreak: state.outbreak,
+        loaderState: state.app.loaderState
     };
 }
 

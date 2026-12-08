@@ -7,7 +7,7 @@ import Navigation from '../navigation/wixNavigationShim';
 import React, {Component} from 'react';
 import geolocation from '@react-native-community/geolocation';
 import {Alert, Animated, BackHandler, Dimensions, Keyboard, Platform, StyleSheet, View} from 'react-native';
-import {PagerAndroid, PagerPan, PagerScroll, TabBar, TabView} from 'react-native-tab-view';
+import {TabBar, TabView} from 'react-native-tab-view';
 import {connect} from "react-redux";
 import {bindActionCreators, compose} from "redux";
 import NavBarCustom from '../components/NavBarCustom';
@@ -25,6 +25,7 @@ import {
     updateEvent
 } from '../actions/events';
 import {saveSelectedScreen} from "../actions/app";
+import {getCascadeDeletePreviewForParent, executeCascadeDeleteForParent} from "../actions/cascadeDelete";
 import {
     calculateDimension,
     checkRequiredQuestions,
@@ -35,8 +36,7 @@ import {
     getTranslation,
     mapAnswers,
     reMapAnswers,
-    updateRequiredFields
-} from '../utils/functions';
+    updateRequiredFields, stripHtmlTags} from '../utils/functions';
 import moment from 'moment/min/moment.min';
 import translations from '../utils/translations'
 import ElevatedView from 'react-native-elevated-view';
@@ -67,6 +67,7 @@ class EventSingleScreen extends Component {
 
     constructor(props) {
         super(props);
+        this.menuRef = React.createRef();
 
         // Process what the tab contents will be based on
         let routes = this.props.isNew ?
@@ -217,7 +218,7 @@ class EventSingleScreen extends Component {
                     text: 'Yes', onPress: () => {
                         if (this.props.isAddFromNavigation) {
                             // Navigation.setStackRoot
-                            if (this.props.navigation) this.props.navigation.navigate('EventsScreen'); 
+                            if (this.props.navigation) this.props.navigation.navigateDeprecated('EventsScreen'); 
                         } else {
                             if (this.props.navigation) this.props.navigation.goBack();
                         }
@@ -231,7 +232,7 @@ class EventSingleScreen extends Component {
             ])
         } else {
             if (this.props.isAddFromNavigation) {
-                 if (this.props.navigation) this.props.navigation.navigate('EventsScreen'); 
+                 if (this.props.navigation) this.props.navigation.navigateDeprecated('EventsScreen'); 
             } else {
                 if (this.props.navigation) this.props.navigation.goBack();
             }
@@ -293,7 +294,7 @@ class EventSingleScreen extends Component {
                                 )) && this.props.event && !this.props.isNew) ? (
                                     <View>
                                         <Menu
-                                            ref="menuRef"
+                                            ref={this.menuRef}
                                             button={
                                                 <Ripple
                                                     style={[
@@ -340,7 +341,6 @@ class EventSingleScreen extends Component {
                     onIndexChange={this.handleOnIndexChange}
                     renderScene={this.handleRenderScene}
                     renderTabBar={this.handleRenderTabBar}
-                    renderPager={this._renderPager}
                     initialLayout={initialLayout}
                     swipeEnabled={this.props.isNew ? false : true}
                 />
@@ -356,35 +356,56 @@ class EventSingleScreen extends Component {
     };
 
     handleOnPressDelete = () => {
-        // console.log("### handleOnPressDelete");
-        Alert.alert(getTranslation(translations.alertMessages.alertLabel, this.props.translation), getTranslation(translations.alertMessages.areYouSureDelete, this.props.translation), [
-            {
-                text: getTranslation(translations.alertMessages.yesButtonLabel, this.props.translation),
-                onPress: () => {
-                    this.hideMenu();
-                    this.setState({
-                        deletePressed: true
-                    }, () => {
-                        // console.log("### existing filters: ", this.props.filter);
-                        // this.props.deleteLabResult(this.props.outbreak.id, this.state.contact.id, this.state.item.id, this.props.filter, this.props.user.token);
-                        this.setState(prevState => ({
-                            event: Object.assign({}, prevState.event, {
-                                deleted: true,
-                                deletedAt: createDate().toISOString()
+        let eventId = _.get(this.state, 'event._id', null);
+        let outbreakId = _.get(this.props, 'outbreak._id', null);
+        let eventName = _.get(this.state, 'event.name', '');
+
+        getCascadeDeletePreviewForParent(eventId, outbreakId, translations.personTypes.events)
+            .then((preview) => {
+                let numberOfContacts = preview.isolatedContacts.length;
+                let message = numberOfContacts > 0 ?
+                    getTranslation(translations.alertMessages.confirmDeleteEventWithExposedContacts, this.props.translation)
+                        .replace('{{name}}', eventName)
+                        .replace('{{numberOfContacts}}', String(numberOfContacts)) :
+                    getTranslation(translations.alertMessages.confirmDeleteEvent, this.props.translation)
+                        .replace('{{name}}', eventName);
+
+                Alert.alert(getTranslation(translations.alertMessages.alertLabel, this.props.translation), stripHtmlTags(message), [
+                    {
+                        text: getTranslation(translations.alertMessages.okButtonLabel, this.props.translation),
+                        onPress: () => {
+                            this.hideMenu();
+                            this.setState({
+                                deletePressed: true
+                            }, () => {
+                                executeCascadeDeleteForParent(eventId, outbreakId, preview)
+                                    .then(() => {
+                                        this.setState(prevState => ({
+                                            event: Object.assign({}, prevState.event, {
+                                                deleted: true,
+                                                deletedAt: createDate().toISOString()
+                                            })
+                                        }), () => {
+                                            this.handleOnPressSave();
+                                        })
+                                    })
+                                    .catch((errorCascadeDelete) => {
+                                        console.log('Error cascade-deleting event dependents: ', errorCascadeDelete);
+                                    });
                             })
-                        }), () => {
-                            this.handleOnPressSave();
-                        })
-                    })
-                }
-            },
-            {
-                text: getTranslation(translations.alertMessages.cancelButtonLabel, this.props.translation),
-                onPress: () => {
-                    this.hideMenu();
-                }
-            }
-        ])
+                        }
+                    },
+                    {
+                        text: getTranslation(translations.alertMessages.cancelButtonLabel, this.props.translation),
+                        onPress: () => {
+                            this.hideMenu();
+                        }
+                    }
+                ])
+            })
+            .catch((errorPreview) => {
+                console.log('Error computing cascade-delete preview for event: ', errorPreview);
+            });
     };
 
     //Index change for TabBar
@@ -464,34 +485,6 @@ class EventSingleScreen extends Component {
                 bounces={true}
             />
         )
-    };
-
-    _renderPager = (props) => {
-        switch (Platform.OS) {
-            case 'ios':
-                return (
-                    <PagerScroll
-                        {...props}
-                        animationEnabled={false}
-                        swipeEnabled={false}
-                    />
-                );
-            case 'android':
-                return (
-                    <PagerAndroid
-                        {...props}
-                        animationEnabled={false}
-                        swipeEnabled={false}
-                    />
-                );
-            default:
-                return (
-                    <PagerPan
-                        {...props}
-                        swipeEnabled={false}
-                    />
-                );
-        }
     };
 
     //Render label for TabBar
@@ -835,7 +828,7 @@ class EventSingleScreen extends Component {
                                         // Always return to the Events list after a delete, rather than
                                         // popping back to whatever screen this event happened to be
                                         // opened from.
-                                        this.props.navigation.navigate(constants.appScreens.eventsScreen);
+                                        this.props.navigation.navigateDeprecated(constants.appScreens.eventsScreen);
                                     } else {
                                         Navigation.pop(this.props.componentId)
                                     }
@@ -1160,14 +1153,14 @@ class EventSingleScreen extends Component {
 
     // show/hide Menu
     showMenu = () => {
-        if (this.refs.menuRef) {
-            this.refs.menuRef.show();
+        if (this.menuRef.current) {
+            this.menuRef.current.show();
         }
     };
     hideMenu = () => {
         // this.refs['menuRef'].hide();
-        if (this.refs.menuRef) {
-            this.refs.menuRef.hide();
+        if (this.menuRef.current) {
+            this.menuRef.current.hide();
         }
     };
 

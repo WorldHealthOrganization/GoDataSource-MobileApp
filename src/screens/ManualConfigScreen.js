@@ -75,6 +75,7 @@ class ManualConfigScreen extends PureComponent {
 
     // Please add here the react lifecycle methods that you need
     componentDidMount = async () => {
+        this.goToLoginIfSyncFinished();
         // Get all hubs urls for the check
         // To get them, first get all databases names and ids from AsyncStorage, then for each url, get its internet credentials and map them to an array of urls
         try {
@@ -156,7 +157,15 @@ class ManualConfigScreen extends PureComponent {
         if (this.props.QRCodeInfo?.data !== prevProps.QRCodeInfo?.data){
             this.parseQRCodeProp();
         }
+        this.goToLoginIfSyncFinished();
     }
+
+    // Was done in render(); dispatching there makes React 19 warn about updating RootNavigator while rendering
+    goToLoginIfSyncFinished = () => {
+        if (this.props.syncState === 'Finished' && this.props.showModal === false && this.props.showCloseModalButton === false) {
+            this.props.changeAppRoot('login');
+        }
+    };
 
     componentWillUnmount() {
         this.props.setSyncState(null);
@@ -192,15 +201,6 @@ class ManualConfigScreen extends PureComponent {
     // because this will be called whenever there is a new setState call
     // and can slow down the app
     render() {
-        if (this.props.syncState === 'Finished' && this.props.showModal === false && this.props.showCloseModalButton === false) {
-            if (this.props.isMultipleHub) {
-                // console.log('TestQRCode go to login app root');
-                this.props.changeAppRoot('login');
-            } else {
-                // console.log('TestQRCode go to login without app root');
-                this.props.changeAppRoot('login');
-            }
-        }
         return (
             <View style={[style.container, {paddingTop: Platform.OS === 'ios' ? this.props.screenSize.height >= 812 ? 44 : 20 : 0}]}>
                 <View style={style.topSectionContainer}>

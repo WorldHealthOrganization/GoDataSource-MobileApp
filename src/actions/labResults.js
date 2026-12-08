@@ -1,7 +1,7 @@
 import { getAllLabResultsForOutbreakQuery } from "../queries/labResults";
 import {insertOrUpdate} from "../queries/sqlTools/helperMethods";
 
-export function getAllLabResultsForOutbreak({outbreakId, labResultsFilter, searchText, lastElement, offset}, computeCount) {
+export function getAllLabResultsForOutbreak({outbreakId, labResultsFilter, searchText, lastElement, offset, visibilityScope}, computeCount) {
 
     return getAllLabResultsForOutbreakQuery(
         outbreakId,
@@ -9,7 +9,8 @@ export function getAllLabResultsForOutbreak({outbreakId, labResultsFilter, searc
         searchText,
         lastElement,
         offset,
-        computeCount)
+        computeCount,
+        visibilityScope)
         .then((results) => {
             console.log("get lab results filter", results?.data, results?.dataCount);
             return Promise.resolve({data: results?.data, dataCount: results?.dataCount});

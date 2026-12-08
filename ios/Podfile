@@ -1,34 +1,44 @@
-require_relative '../node_modules/react-native/scripts/react_native_pods'
-# require_relative '../node_modules/@react-native-community/cli-platform-ios/native_modules'
+# Resolve react_native_pods.rb with node to allow for hoisting
+require Pod::Executable.execute_command('node', ['-p',
+  'require.resolve(
+    "react-native/scripts/react_native_pods.rb",
+    {paths: [process.argv[1]]},
+  )', __dir__]).strip
 
-platform :ios, '13.4'
+platform :ios, min_ios_version_supported
 prepare_react_native_project!
 
 source 'https://github.com/CocoaPods/Specs.git'
+
+linkage = ENV['USE_FRAMEWORKS']
+if linkage != nil
+  Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
+  use_frameworks! :linkage => linkage.to_sym
+end
 
 target 'who_mobile' do
   config = use_native_modules!
 
   use_react_native!(
-      :path => config[:reactNativePath],
-      :hermes_enabled => false
-    )
+    :path => config[:reactNativePath],
+    # An absolute path to your application root.
+    :app_path => "#{Pod::Config.instance.installation_root}/.."
+  )
 
   pod 'SQLCipher', :modular_headers => true
   pod 'Parse'
-
-  #pod 'RNSqlite2', :path => '../node_modules/react-native-sqlcipher-2'
-
-  pod 'RNKeychain', :path => '../node_modules/react-native-keychain'
-  pod 'TouchID', :path => '../node_modules/react-native-touch-id'
-  pod 'RNBcrypt', :path => '../node_modules/react-native-bcrypt'
 
   target 'who_mobileTests' do
     inherit! :complete
   end
 
   post_install do |installer|
-    react_native_post_install(installer)
+    react_native_post_install(
+      installer,
+      config[:reactNativePath],
+      :mac_catalyst_enabled => false,
+      # :ccache_enabled => true
+    )
 
     installer.pods_project.targets.each do |target|
 
@@ -65,8 +75,13 @@ target 'who_mobile' do
           '_LIBCPP_ENABLE_CXX17_REMOVED_UNARY_BINARY_FUNCTION'
         ]
 
-        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '13.4'
-        config.build_settings['SWIFT_VERSION'] = '5.0'
+        # Older pods (Parse, TouchID, RNBcrypt, ...) declare very old iOS targets that Xcode 26 rejects
+        deployment_target = config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+        if deployment_target.nil? || Gem::Version.new(deployment_target) < Gem::Version.new(min_ios_version_supported)
+          config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = min_ios_version_supported
+        end
+
+        config.build_settings['SWIFT_VERSION'] ||= '5.0'
       end
 
     end

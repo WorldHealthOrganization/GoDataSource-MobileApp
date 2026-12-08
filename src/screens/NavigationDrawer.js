@@ -120,7 +120,9 @@ class NavigationDrawer extends Component {
                                     onChangeText={(value, index, data) => {
                                         // computeCommonData()
                                         // this.props.storeOutbreak(data[index]);
-                                        AsyncStorage.setItem("outbreakId", value);
+                                        if (value) {
+                                            AsyncStorage.setItem("outbreakId", value);
+                                        }
                                         this.props.computeOutbreakSwitch(this.props.user, value);
                                     }}
                                 />
@@ -139,7 +141,7 @@ class NavigationDrawer extends Component {
                             }
 
                             if (item === 'contactsOfContacts' && !(this.props.outbreak && this.props.outbreak[constants.PERMISSIONS_OUTBREAK.allowRegistrationOfCoC])) {
-                                return (<></>);
+                                return null;
                             }
 
                             return (
@@ -240,7 +242,7 @@ class NavigationDrawer extends Component {
              const targetScreen = mapSideMenuKeysToScreenName(index).screenToSwitchTo;
              // Reset the stack to this screen
              if (this.props.navigation) {
-                 this.props.navigation.navigate(targetScreen);
+                 this.props.navigation.navigateDeprecated(targetScreen);
                  this.props.navigation.closeDrawer();
              }
         });
@@ -276,7 +278,7 @@ class NavigationDrawer extends Component {
             }
 
             if (targetScreen && this.props.navigation) {
-                this.props.navigation.navigate(targetScreen, passProps);
+                this.props.navigation.navigateDeprecated(targetScreen, passProps);
                 this.props.navigation.closeDrawer();
             }
         });
@@ -308,7 +310,7 @@ class NavigationDrawer extends Component {
         console.log("Pressed it");
         if (this.props.navigation) this.props.navigation.closeDrawer();
         if (this.props.navigation) {
-            this.props.navigation.navigate('HubConfigScreen', {
+            this.props.navigation.navigateDeprecated('HubConfigScreen', {
                 stackComponentId: this.props.componentId 
             });
         }

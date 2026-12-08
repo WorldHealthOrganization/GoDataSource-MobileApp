@@ -665,7 +665,7 @@ class FirstConfigScreen extends Component {
     handleOnPressQr = () => {
         console.log("QR code scan");
         if (this.props.navigation) {
-            this.props.navigation.navigate('QRScanScreen', {
+            this.props.navigation.navigateDeprecated('QRScanScreen', {
                 pushNewScreen: this.pushNewScreen
             });
         }
@@ -744,7 +744,7 @@ class FirstConfigScreen extends Component {
         console.log("Check", this.props.componentId, this.props.stackComponentId);
         try {
             if (this.props.navigation) {
-                this.props.navigation.navigate('FirstConfigScreen', {
+                this.props.navigation.navigateDeprecated('FirstConfigScreen', {
                     allowBack: true,
                     skipEdit: true,
                     isMultipleHub: true

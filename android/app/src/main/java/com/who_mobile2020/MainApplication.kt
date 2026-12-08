@@ -1,38 +1,27 @@
 package com.who_mobile2020
 
 import android.app.Application
-import com.facebook.react.ReactApplication
-import com.facebook.react.ReactNativeHost
-import com.facebook.react.ReactPackage
 import com.facebook.react.PackageList
-import com.facebook.react.defaults.DefaultReactNativeHost
-import com.facebook.soloader.SoLoader
+import com.facebook.react.ReactApplication
+import com.facebook.react.ReactHost
+import com.facebook.react.ReactNativeApplicationEntryPoint.loadReactNative
+import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
 
 class MainApplication : Application(), ReactApplication {
 
-    override val reactNativeHost: ReactNativeHost =
-        object : DefaultReactNativeHost(this) {
-
-            override fun getPackages(): List<ReactPackage> {
-                val packages = PackageList(this).packages.toMutableList()
-                packages.add(com.example.parse_receiver.ParseReceiverPackage())
-                return packages
-            }
-
-            override fun getJSMainModuleName(): String = "index"
-
-            override fun getUseDeveloperSupport(): Boolean =
-                BuildConfig.DEBUG
-
-            // 🔴 CRITICAL: Old Architecture
-            override val isNewArchEnabled: Boolean = false
-
-            override val isHermesEnabled: Boolean = true
-        }
+    override val reactHost: ReactHost by lazy {
+        getDefaultReactHost(
+            context = applicationContext,
+            packageList =
+                PackageList(this).packages.apply {
+                    add(com.example.parse_receiver.ParseReceiverPackage())
+                },
+        )
+    }
 
     override fun onCreate() {
         super.onCreate()
-        SoLoader.init(this, false)
+        loadReactNative(this)
         com.parse.Parse.initialize(com.parse.Parse.Configuration.Builder(this)
             .applicationId("b61f5946-1af3-4e07-9986-9ffd1e36ae93")
             .clientKey("KlYddh2OdVycHuVBhXv2")

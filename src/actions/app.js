@@ -20,11 +20,12 @@ import config from '../utils/config';
 import {Dimensions, Platform} from 'react-native';
 import {getAvailableLanguagesRequest, getTranslationRequest} from '../queries/translation';
 import {getDatabaseSnapshotRequestNew, postDatabaseSnapshotRequest} from '../requests/sync';
-import {getInternetCredentials, setInternetCredentials} from 'react-native-keychain';
+import {getInternetCredentials, resetInternetCredentials, setInternetCredentials} from 'react-native-keychain';
 import {
     createDate,
     createZipFileAtPath,
     deleteFile,
+    generateId,
     getDataFromDatabaseFromFile,
     getDataFromDatabaseFromFileSql,
     processFilePouch,
@@ -35,9 +36,10 @@ import {
 } from '../utils/functions';
 import RNFetchBlobFS from 'react-native-blob-util/fs';
 
-import {createDatabase, DATABASE_VERSION, getDatabase} from '../queries/database';
+import {createDatabase, DATABASE_VERSION, destroyHubDatabase, getDatabase} from '../queries/database';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {getUserById} from './user';
+import {getUserByIdRequest} from '../queries/user';
 import get from 'lodash/get';
 import lodashIntersection from 'lodash/intersection';
 import {getSyncEncryptPassword} from '../utils/encryption';
@@ -240,7 +242,9 @@ async function processFilesForSyncNew(error, response, hubConfiguration, isFirst
 
             let responseUnzipPath = null;
 
-            Promise.resolve()
+            // Resolves true only when every file was imported and the database was stored as active
+            // (callers that need to wait for the import, e.g. rescopeActiveHubToUser, rely on this)
+            return Promise.resolve()
                 .then(() => dispatch(unzipFile(response, constants.DATABASE_LOCATIONS, null, hubConfiguration)))
                 .then((unzipPath) => {
                     responseUnzipPath = unzipPath;
@@ -333,7 +337,7 @@ async function processFilesForSyncNew(error, response, hubConfiguration, isFirst
                         }
 
                         if (promiseResponses.length === files.length) {
-                            saveActiveDatabaseAndCleanup(syncSuccessful, hubConfiguration, hubConfig, files.length === promiseResponses.length, languagePacks)
+                            return saveActiveDatabaseAndCleanup(syncSuccessful, hubConfiguration, hubConfig, files.length === promiseResponses.length, languagePacks)
                                 .then(() => {
                                     console.log('Responses promises: ', promiseResponses);
                                     files = null;
@@ -342,6 +346,7 @@ async function processFilesForSyncNew(error, response, hubConfiguration, isFirst
                                     if (!isFirstTime) {
                                         dispatch(setSyncState({id: 'getDataFromServer', status: 'Success', addLanguagePacks: checkArrayAndLength(languagePacks)}));
                                     }
+                                    return true;
                                 })
                                 .catch((errorSaveActiveDatabaseAndCleanup) => {
                                     console.log('error saveActiveDatabaseAndCleanup: ', errorSaveActiveDatabaseAndCleanup);
@@ -356,12 +361,15 @@ async function processFilesForSyncNew(error, response, hubConfiguration, isFirst
                                     if (!isFirstTime) {
                                         dispatch(setSyncState({id: 'getDataFromServer', status: 'Error', addLanguagePacks: checkArrayAndLength(languagePacks)}));
                                     }
+                                    return false;
                                 })
                         } else {
                             console.log("The error: ", promiseResponses.length, files.length, sqlFiles.length);
                             dispatch(setSyncState({id: 'sync', status: 'Error', error: 'Error while processing files', addLanguagePacks: checkArrayAndLength(languagePacks)}));
+                            return false;
                         }
                     }
+                    return false;
                 })
         }
     }
@@ -439,6 +447,142 @@ function saveActiveDatabaseAndCleanup(syncSuccessful, hubConfiguration, hubConfi
             return AsyncStorage.setItem('databases', JSON.stringify(databases));
         })
         .catch((errorStoreData) => Promise.reject(errorStoreData));
+}
+
+// Returns {hubId, internetCredentials, hubConfig} for the active hub, or null if there is none
+export async function getActiveHubConfiguration() {
+    const hubId = await AsyncStorage.getItem('activeDatabase');
+    if (!hubId) {
+        return null;
+    }
+    const internetCredentials = await getInternetCredentials(hubId);
+    if (!internetCredentials || !internetCredentials.username) {
+        return null;
+    }
+    return {hubId, internetCredentials, hubConfig: JSON.parse(internetCredentials.username)};
+}
+
+// The data downloaded from the hub is scoped server-side to the hub's configured userEmail (that user's team
+// locations, team follow-ups and allowed outbreaks). True when the hub is scoped to a user other than `user`.
+// A hub configured without a userEmail is not user-scoped at all, so there is nothing to switch.
+export function isHubScopedToAnotherUser(hubConfig, user) {
+    const normalize = (email) => (typeof email === 'string' ? email.trim().toLowerCase() : '');
+    const hubEmail = normalize(get(hubConfig, 'userEmail'));
+    const userEmail = normalize(get(user, 'email'));
+    return !!hubEmail && !!userEmail && hubEmail !== userEmail;
+}
+
+// True when the stored logged-in user can be read and the hub's data is scoped to a different user
+async function isLoggedUserOutsideHubScope(loggedUserId, hubConfig) {
+    try {
+        const user = await new Promise((resolve, reject) => {
+            getUserByIdRequest(loggedUserId, (error, result) => (error ? reject(error) : resolve(result)));
+        });
+        return isHubScopedToAnotherUser(hubConfig, user);
+    } catch (errorGetUser) {
+        // Leave it to the regular auto-login flow, which already handles a missing user
+        return false;
+    }
+}
+
+// Uploads records changed locally since the last sync (same data the manual sync sends).
+// Rejects if anything could not be uploaded, so callers can stop before discarding the local database.
+async function uploadLocalChanges(hubId, internetCredentials) {
+    const lastSyncDate = await AsyncStorage.getItem(hubId);
+    const credentials = JSON.parse(internetCredentials.username);
+    const password = credentials.encryptedData ? getSyncEncryptPassword(null, credentials) : null;
+    await deleteFile(constants.FILES_LOCATIONS, true);
+
+    let hasChanges = false;
+    for (const collectionName of config.changingMongoCollections) {
+        const database = await getDatabase(collectionName);
+        const status = await getDataFromDatabaseFromFile(database, collectionName, lastSyncDate, password);
+        hasChanges = hasChanges || status !== 'No data to send';
+    }
+    for (const table of config.changingSQLiteCollections) {
+        const status = await getDataFromDatabaseFromFileSql(table, lastSyncDate, password);
+        hasChanges = hasChanges || status !== 'No data to send';
+    }
+    if (!hasChanges) {
+        return;
+    }
+
+    const zipPath = await createZipFileAtPath(constants.FILES_LOCATIONS, `${RNFetchBlobFS.dirs.DocumentDir}/${hubId.replace(/\/|\.|\:/g, '')}.zip`);
+    const result = await postDatabaseSnapshotRequest(internetCredentials, zipPath);
+    if (typeof result !== 'string' || !result.includes('Finished')) {
+        throw new Error(`Could not upload local changes: ${JSON.stringify(get(result, 'message', result))}`);
+    }
+}
+
+// Re-scopes the active hub to another user so their restrictions apply, without the user having to add a new hub.
+// Mirrors that workaround: uploads pending local changes, downloads a full snapshot for `userEmail` into a fresh
+// local database under a new hub id, and only once the import succeeded swaps it in and deletes the old one.
+// If anything fails before the swap, the previous hub and its data are left exactly as they were and this rejects.
+// `onProgress(message)` receives short status messages for the UI.
+export async function rescopeActiveHubToUser(userEmail, dispatch, onProgress = () => {}) {
+    const activeHub = await getActiveHubConfiguration();
+    if (!activeHub) {
+        throw new Error('No active hub configured');
+    }
+    const {hubId: oldHubId, internetCredentials: oldCredentials, hubConfig: oldHubConfig} = activeHub;
+
+    onProgress('Uploading local changes...');
+    await uploadLocalChanges(oldHubId, oldCredentials);
+
+    const newHubId = generateId().replace(/\/|\.|\:|\-/g, '');
+    const newHubPassword = generateId().replace(/\/|\.|\:|\-/g, '');
+    const newHubCredentials = {
+        url: newHubId,
+        clientId: JSON.stringify(Object.assign({}, oldHubConfig, {userEmail})),
+        clientSecret: newHubPassword
+    };
+    const previousVersioningToken = await AsyncStorage.getItem('databaseVersioningToken');
+
+    try {
+        await deleteFile(constants.DATABASE_LOCATIONS, true);
+        await setInternetCredentials(newHubCredentials.url, newHubCredentials.clientId, newHubCredentials.clientSecret);
+        onProgress(`Downloading data for ${userEmail}...`);
+        const databasePath = await getDatabaseSnapshotRequestNew(newHubCredentials, null, dispatch, null, true);
+        onProgress('Processing downloaded data...');
+        // processFilesForSyncNew switches the app's database to the new hub and, on success, stores it as active
+        const imported = await dispatch(processFilesForSyncNew(null, databasePath, newHubCredentials, true, true, true, null));
+        if (imported !== true) {
+            throw new Error('Error while processing the downloaded data');
+        }
+    } catch (errorRescope) {
+        // Point the app back at the previous hub and discard whatever was created for the new one
+        await createDatabase(oldHubId, oldCredentials.password, true).catch(() => {});
+        await AsyncStorage.setItem('activeDatabase', oldHubId).catch(() => {});
+        await (previousVersioningToken
+            ? AsyncStorage.setItem('databaseVersioningToken', previousVersioningToken)
+            : AsyncStorage.removeItem('databaseVersioningToken')).catch(() => {});
+        await updateStoredHubsList((hubs) => hubs.filter((e) => e.id !== newHubId)).catch(() => {});
+        await AsyncStorage.removeItem(newHubId).catch(() => {});
+        await resetInternetCredentials(newHubId).catch(() => {});
+        await deleteFile(constants.DATABASE_LOCATIONS, true);
+        await deleteFile(`${RNFetchBlobFS.dirs.DocumentDir}/database.zip`, true);
+        // Not awaited: cleanup only, and it must not be able to hold up reporting the error
+        destroyHubDatabase(newHubId, newHubPassword).catch(() => {});
+        throw errorRescope;
+    }
+
+    // The new hub is now the active one (saveActiveDatabaseAndCleanup stored it and appended it to the hubs list):
+    // put it in the old hub's place in that list and retire the old hub
+    await updateStoredHubsList((hubs) => hubs
+        .filter((e) => e.id !== newHubId)
+        .map((e) => (e.id === oldHubId ? Object.assign({}, e, {id: newHubId}) : e))
+    ).catch((e) => console.log('Error updating hubs list: ', e));
+    await AsyncStorage.removeItem(oldHubId).catch(() => {});
+    await resetInternetCredentials(oldHubId).catch(() => {});
+    dispatch(saveActiveDatabase(newHubId));
+    // Not awaited: the old data is no longer used, and deleting it must not be able to hold up the login
+    destroyHubDatabase(oldHubId, oldCredentials.password).catch(() => {});
+}
+
+// Rewrites the stored hubs list ([{id, name}], shown on the hub configuration screen)
+async function updateStoredHubsList(transform) {
+    const databases = JSON.parse(await AsyncStorage.getItem('databases')) || [];
+    return AsyncStorage.setItem('databases', JSON.stringify(transform(databases)));
 }
 
 export function verifyChangesExist() {
@@ -739,7 +883,15 @@ export function appInitialized(nativeEventEmitter) {
                                 }
                                 try {
                                     let database = await createDatabase(server.replace(/\/|\.|\:/g, ''), databaseCredentials.password, false);
-                                    if (database) {
+                                    if (database && await isLoggedUserOutsideHubScope(loggedUser, hubConfig)) {
+                                        // The hub's data was synced for someone else (e.g. a session from before the hub was
+                                        // re-scoped on login): log in again so the hub is re-synced with this user's restrictions
+                                        await AsyncStorage.setItem('loggedUser', '');
+                                        dispatch(changeAppRoot('login'));
+                                        if (nativeEventEmitter) {
+                                            dispatch(middlewareFunction(nativeEventEmitter));
+                                        }
+                                    } else if (database) {
                                         dispatch(getUserById(loggedUser, false));
                                     } else {
                                         console.log('Database does not exist');

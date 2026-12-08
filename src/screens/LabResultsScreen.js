@@ -251,7 +251,7 @@ class LabResultsScreen extends Component {
     goToHelpScreen = () => {
         let pageAskingHelpFrom = 'labResults';
         if (this.props.navigation) {
-            this.props.navigation.navigate('HelpScreen', {
+            this.props.navigation.navigateDeprecated('HelpScreen', {
                 pageAskingHelpFrom: pageAskingHelpFrom
             });
         }
@@ -261,7 +261,7 @@ class LabResultsScreen extends Component {
         // console.log('handleOnPressQRCode');
 
         if (this.props.navigation) {
-            this.props.navigation.navigate('QRScanScreen', {
+            this.props.navigation.navigateDeprecated('QRScanScreen', {
                 pushNewScreen: this.pushNewEditScreenLocal
             });
         }
@@ -343,6 +343,7 @@ function mapStateToProps(state) {
         role:           get(state, 'role', []),
         referenceData:  get(state, 'referenceData', []),
         location:       get(state, 'locations.locationsList'),
+        teams:          get(state, 'teams'),
         outbreak:       get(state, 'outbreak', null)
     };
 }

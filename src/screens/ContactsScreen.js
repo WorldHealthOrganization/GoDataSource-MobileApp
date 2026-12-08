@@ -236,7 +236,7 @@ class ContactsScreen extends Component {
 
     goToScreen = (contactData, index) => {
         if (this.props.navigation) {
-            this.props.navigation.navigate(constants.appScreens.contactSingleScreen, {
+            this.props.navigation.navigateDeprecated(constants.appScreens.contactSingleScreen, {
                 isNew: false,
                 refresh: this.refresh,
                 contact: contactData,
@@ -265,7 +265,7 @@ class ContactsScreen extends Component {
     goToHelpScreen = () => {
         let pageAskingHelpFrom = 'contacts';
         if (this.props.navigation) {
-            this.props.navigation.navigate('HelpScreen', {
+            this.props.navigation.navigateDeprecated('HelpScreen', {
                 pageAskingHelpFrom: pageAskingHelpFrom
             });
         }
@@ -275,7 +275,7 @@ class ContactsScreen extends Component {
         console.log('handleOnPressQRCode');
 
         if (this.props.navigation) {
-            this.props.navigation.navigate('QRScanScreen', {
+            this.props.navigation.navigateDeprecated('QRScanScreen', {
                 pushNewScreen: this.pushNewEditScreenLocal
             });
         }
@@ -359,6 +359,7 @@ function mapStateToProps(state) {
         referenceData:  get(state, 'referenceData', []),
         role:           get(state, 'role', []),
         location:       get(state, 'locations.locationsList'),
+        teams:          get(state, 'teams'),
         outbreak:       get(state, 'outbreak')
     };
 }

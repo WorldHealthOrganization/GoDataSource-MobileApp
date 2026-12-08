@@ -1,7 +1,7 @@
 // This will handle rendering
 import React, {Component} from 'react';
 import {Alert, Animated, InteractionManager, Platform, StyleSheet, View} from 'react-native';
-import {PagerScroll, TabBar, TabView} from 'react-native-tab-view';
+import {TabBar, TabView} from 'react-native-tab-view';
 import ElevatedView from 'react-native-elevated-view';
 import Ripple from 'react-native-material-ripple';
 import {Icon} from 'react-native-material-ui';
@@ -39,6 +39,7 @@ import colors from "../../styles/colors";
 class ViewEditScreen extends Component {
     constructor(props) {
         super(props);
+        this.menuRef = React.createRef();
         this.state = {
             interactionComplete: false,
             showAddSingleAnswerModalScreen: false,
@@ -137,7 +138,6 @@ class ViewEditScreen extends Component {
                     onIndexChange={this.handleOnIndexChange}
                     animationEnabled={Platform.OS === 'ios'}
                     renderScene={this.handleRenderScene}
-                    renderPager={this.handleRenderPager}
                     renderTabBar={this.handleRenderTabBar}
                     useNativeDriver
                 />
@@ -154,7 +154,7 @@ class ViewEditScreen extends Component {
                         this.props.role && this.props.role.find((e) => e === config.userPermissions.writeFollowUp) !== undefined ? (
                         <View style={{flex: 1}}>
                             <Menu
-                                ref="menuRef"
+                                ref={this.menuRef}
                                 button={
                                     <Ripple onPress={this.showMenu} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                                         <Icon name="more-vert" />
@@ -175,7 +175,7 @@ class ViewEditScreen extends Component {
                     this.props.role && this.props.role.find((e) => e === config.userPermissions.writeContact) !== undefined ? (
                         <View>
                             <Menu
-                                ref="menuRef"
+                                ref={this.menuRef}
                                 button={
                                     <Ripple onPress={this.showMenu}
                                             hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
@@ -224,16 +224,11 @@ class ViewEditScreen extends Component {
     };
 
     showMenu = () => {
-        this.refs.menuRef.show();
+        this.menuRef.current.show();
     };
 
     hideMenu = () => {
-        this.refs.menuRef.hide();
-    };
-
-    handleRenderPager = (props) => {
-        return (Platform.OS === 'ios') ? <PagerScroll {...props} swipeEnabled={false} animationEnabled={false} /> :
-            <PagerScroll {...props} swipeEnabled={false} animationEnabled={false} />
+        this.menuRef.current.hide();
     };
 
     // Please write here all the methods that are not react native lifecycle methods
@@ -754,7 +749,7 @@ class ViewEditScreen extends Component {
         }, () => {
             this.hideMenu();
             if (this.props.navigation) {
-                this.props.navigation.navigate(constants.appScreens.viewEditScreen, {
+                this.props.navigation.navigateDeprecated(constants.appScreens.viewEditScreen, {
                     isNew: true,
                     isEditMode: true,
                     element: followUp,

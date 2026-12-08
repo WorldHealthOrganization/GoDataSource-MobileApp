@@ -5,11 +5,12 @@ import lodashSet from 'lodash/set';
 import {checkArrayAndLength} from "../../utils/typeCheckingFunctions";
 import get from "lodash/get";
 import {createDate} from "../../utils/functions";
+import {getEventVisibilityCondition, getPersonVisibilityCondition, sqlInCondition} from "../../utils/dataVisibility";
 import moment from "moment-timezone";
 var jsonSql = require('json-sql')();
 jsonSql.configure({separatedValues: false});
 
-export function getPersonWithRelationsForOutbreakId({outbreakId, filter, search, lastElement, offset, personType}, computeCount) {
+export function getPersonWithRelationsForOutbreakId({outbreakId, filter, search, lastElement, offset, personType, visibilityScope}, computeCount) {
 
     let countPromise = null;
     let mainPromise = executeQuery(createGeneralQuery({
@@ -19,7 +20,8 @@ export function getPersonWithRelationsForOutbreakId({outbreakId, filter, search,
         lastElement,
         offset,
         computeCount: false,
-        type: personType
+        type: personType,
+        visibilityScope
     }, {
         innerQueryAlias: 'CoC',
         relationshipAlias: 'Relation',
@@ -36,7 +38,8 @@ export function getPersonWithRelationsForOutbreakId({outbreakId, filter, search,
             lastElement,
             offset,
             computeCount: true,
-            type: personType
+            type: personType,
+            visibilityScope
         }, {
             innerQueryAlias: 'CoC',
             relationshipAlias: 'Relation',
@@ -54,7 +57,7 @@ export function getPersonWithRelationsForOutbreakId({outbreakId, filter, search,
         .catch((errorGetData) => Promise.reject(errorGetData));
 }
 
-function createGeneralQuery ({outbreakId, innerFilter, search, lastElement, offset, computeCount, type}, aliases) {
+function createGeneralQuery ({outbreakId, innerFilter, search, lastElement, offset, computeCount, type, visibilityScope}, aliases) {
     let {innerQueryAlias, relationshipAlias, filteredExposuresAlias, unfilteredExposuresAlias} = aliases;
 
     // Take care of inner query conditions. This will do the preliminary filtering of the data, before moving to relationships, searching and sorting
@@ -96,9 +99,14 @@ function createGeneralQuery ({outbreakId, innerFilter, search, lastElement, offs
         }});
     }
     if (checkArrayAndLength(lodashGet(innerFilter, 'selectedLocations', null))) {
-        innerAnd.push({[`${innerQueryAlias}.locationId`] : {
-            ['$in']: innerFilter.selectedLocations
-        }});
+        innerAnd.push(sqlInCondition(`${innerQueryAlias}.locationId`, innerFilter.selectedLocations));
+    }
+    // Only what the user's teams can see (null when not restricted)
+    const visibilityCondition = type === translations.personTypes.events ?
+        getEventVisibilityCondition(innerQueryAlias, visibilityScope) :
+        getPersonVisibilityCondition(innerQueryAlias, visibilityScope);
+    if (visibilityCondition) {
+        innerAnd.push(visibilityCondition);
     }
 
     // Take care of the outer query conditions like searching

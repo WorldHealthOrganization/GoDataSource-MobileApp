@@ -97,10 +97,3 @@ export default ValuePicker = React.memo(({value, onSelectValue, top}) => {
     );
 })
 
-ValuePicker.defaultProps = {
-    width: 124,
-    height: 25,
-    firstIcon: "3d-rotation",
-    secondIcon: "arrow-drop-down",
-    data: []
-};

@@ -288,7 +288,7 @@ class FollowUpsScreen extends Component {
     goToHelpScreen = () => {
         let pageAskingHelpFrom = 'followUps';
         if (this.props.navigation) {
-            this.props.navigation.navigate('HelpScreen', {
+            this.props.navigation.navigateDeprecated('HelpScreen', {
                 pageAskingHelpFrom: pageAskingHelpFrom
             });
         }
@@ -298,7 +298,7 @@ class FollowUpsScreen extends Component {
         // console.log('handleOnPressQRCode');
 
         if (this.props.navigation) {
-            this.props.navigation.navigate('QRScanScreen', {
+            this.props.navigation.navigateDeprecated('QRScanScreen', {
                 pushNewScreen: this.pushNewEditScreenLocal
             });
         }

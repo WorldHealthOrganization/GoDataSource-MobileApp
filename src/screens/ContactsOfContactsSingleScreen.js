@@ -15,7 +15,7 @@ import {connect} from "react-redux";
 import {compose} from "redux";
 import {withNavigationParams} from '../components/higherOrderComponents/withNavigationParams';
 import {bindActionCreators} from "redux";
-import {PagerScroll, TabBar, TabView} from 'react-native-tab-view';
+import {TabBar, TabView} from 'react-native-tab-view';
 import ContactsSingleAddress from '../containers/ContactsSingleAddress';
 import ContactsSingleRelationship from '../containers/ContactsSingleRelationship';
 import ContactsSinglePersonal from '../containers/ContactsSinglePersonal';
@@ -42,6 +42,7 @@ import constants, {PERMISSIONS_CONTACT_OF_CONTACT} from "../utils/constants";
 import {checkArrayAndLength} from "../utils/typeCheckingFunctions";
 import lodashIntersect from 'lodash/intersection';
 import {addContactOfContact, updateContactOfContact} from '../actions/contactsOfContacts';
+import {deleteDependentsForContactOfContact} from '../actions/cascadeDelete';
 import contactsOfContactsScreen from "../utils/translations";
 import {checkValidEmails, prepareFields, prepareFieldsAndRoutes} from '../utils/formValidators';
 import {validateRequiredFields} from "../utils/formValidators";
@@ -60,6 +61,7 @@ class ContactsOfContactsSingleScreen extends Component {
 
     constructor(props) {
         super(props);
+        this.menuRef = React.createRef();
 
         // Process what the tab contents will be based on
         let routes = this.props.isNew ?
@@ -305,7 +307,7 @@ class ContactsOfContactsSingleScreen extends Component {
                                 )) && this.props.contact && !this.props.isNew) ? (
                                     <View>
                                         <Menu
-                                            ref="menuRef"
+                                            ref={this.menuRef}
                                             button={
                                                 <Ripple
                                                     style={[
@@ -349,18 +351,12 @@ class ContactsOfContactsSingleScreen extends Component {
                     onIndexChange={this.handleOnIndexChange}
                     renderScene={this.renderScene}
                     renderTabBar={this.handleRenderTabBar}
-                    renderPager={this.handleRenderPager}
                     useNativeDriver
                     initialLayout={initialLayout}
                     swipeEnabled={this.props.isNew ? false : true}
                 />
             </ViewHOC>
         );
-    };
-
-    handleRenderPager = (props) => {
-        return (Platform.OS === 'ios') ? <PagerScroll {...props} swipeEnabled={false} animationEnabled={false}/> :
-            <PagerScroll {...props} swipeEnabled={false} animationEnabled={false}/>
     };
 
     // Please write here all the methods that are not react native lifecycle methods
@@ -382,14 +378,20 @@ class ContactsOfContactsSingleScreen extends Component {
                     }, () => {
                         // console.log("### existing filters: ", this.props.filter);
                         // this.props.deleteLabResult(this.props.outbreak.id, this.state.contact.id, this.state.item.id, this.props.filter, this.props.user.token);
-                        this.setState(prevState => ({
-                            contact: Object.assign({}, prevState.contact, {
-                                deleted: true,
-                                deletedAt: createDate().toISOString()
+                        deleteDependentsForContactOfContact(_.get(this.state, 'contact._id', null), _.get(this.props, 'outbreak._id', null))
+                            .then(() => {
+                                this.setState(prevState => ({
+                                    contact: Object.assign({}, prevState.contact, {
+                                        deleted: true,
+                                        deletedAt: createDate().toISOString()
+                                    })
+                                }), () => {
+                                    this.handleOnPressSave();
+                                })
                             })
-                        }), () => {
-                            this.handleOnPressSave();
-                        })
+                            .catch((errorCascadeDelete) => {
+                                console.log('Error cascade-deleting contact of contact dependents: ', errorCascadeDelete);
+                            });
                     })
                 }
             },
@@ -1552,7 +1554,7 @@ class ContactsOfContactsSingleScreen extends Component {
                                     // Always return to the Contacts-of-Contacts list after a delete,
                                     // rather than popping back to whatever screen this record happened
                                     // to be opened from.
-                                    this.props.navigation.navigate(constants.appScreens.contactsOfContactsScreen);
+                                    this.props.navigation.navigateDeprecated(constants.appScreens.contactsOfContactsScreen);
                                 } else {
                                     Navigation.pop(this.props.componentId)
                                 }
@@ -1713,15 +1715,15 @@ class ContactsOfContactsSingleScreen extends Component {
     };
 
     showMenu = () => {
-        if (this.refs.menuRef) {
-            this.refs.menuRef.show();
+        if (this.menuRef.current) {
+            this.menuRef.current.show();
         }
     };
 
     hideMenu = () => {
         // this.refs['menuRef'].hide();
-        if (this.refs.menuRef) {
-            this.refs.menuRef.hide();
+        if (this.menuRef.current) {
+            this.menuRef.current.hide();
         }
     };
 

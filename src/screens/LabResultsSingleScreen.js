@@ -12,7 +12,7 @@ import NavBarCustom from '../components/NavBarCustom';
 import config from '../utils/config';
 import {connect} from "react-redux";
 import {bindActionCreators, compose} from "redux";
-import {PagerScroll, TabBar, TabView} from 'react-native-tab-view';
+import {TabBar, TabView} from 'react-native-tab-view';
 import LabResultsSingleContainer from '../containers/LabResultsSingleContainer';
 import LabResultsSingleQuestionnaireContainer from '../containers/LabResultsSingleQuestionnaireContainer';
 import Breadcrumb from '../components/Breadcrumb';
@@ -48,6 +48,7 @@ class LabResultsSingleScreen extends Component {
 
     constructor(props) {
         super(props);
+        this.menuRef = React.createRef();
 
 
         this.preparedFields = prepareFieldsAndRoutes(this.props.outbreak, 'lab-results', config.labResultsSingleScreen);
@@ -207,7 +208,7 @@ class LabResultsSingleScreen extends Component {
                                 )) ? (
                                     <View>
                                         <Menu
-                                            ref="menuRef"
+                                            ref={this.menuRef}
                                             button={
                                                 <Ripple
                                                     style={[
@@ -250,18 +251,12 @@ class LabResultsSingleScreen extends Component {
                     onIndexChange={this.handleOnIndexChange}
                     animationEnabled={Platform.OS === 'ios'}
                     renderScene={this.handleRenderScene}
-                    renderPager={this.handleRenderPager}
                     renderTabBar={this.handleRenderTabBar}
                     useNativeDriver
                 />
             </ViewHOC>
         );
     }
-
-    handleRenderPager = (props) => {
-        return (Platform.OS === 'ios') ? <PagerScroll {...props} swipeEnabled={false} animationEnabled={false} /> :
-            <PagerScroll {...props} swipeEnabled={false} animationEnabled={false} />
-    };
 
     // Please write here all the methods that are not react native lifecycle methods
     handlePressNavbarButton = () => {
@@ -685,7 +680,7 @@ class LabResultsSingleScreen extends Component {
                                     console.log("The response from update lab result", responseCreateLabResult);
                                     // this.props.refresh();
                                     if (this.props.navigation) {
-                                        this.props.navigation.navigate(this.props.personType === translations.personTypes.cases ? 'CasesScreen' : 'ContactsScreen');
+                                        this.props.navigation.navigateDeprecated(this.props.personType === translations.personTypes.cases ? 'CasesScreen' : 'ContactsScreen');
                                     }
                                 })
                                 .catch((errorCreateLabResult) => {
@@ -707,7 +702,7 @@ class LabResultsSingleScreen extends Component {
                                         // delete, rather than going back to whatever screen this lab
                                         // result happened to be opened from - same target the create
                                         // branch above already navigates to.
-                                        this.props.navigation.navigate(this.props.personType === translations.personTypes.cases ? 'CasesScreen' : 'ContactsScreen');
+                                        this.props.navigation.navigateDeprecated(this.props.personType === translations.personTypes.cases ? 'CasesScreen' : 'ContactsScreen');
                                     } else if (this.props.navigation) {
                                         this.props.navigation.goBack();
                                     }
@@ -776,11 +771,11 @@ class LabResultsSingleScreen extends Component {
     };
 
     showMenu = () => {
-        this.refs.menuRef.show();
+        this.menuRef.current.show();
     };
 
     hideMenu = () => {
-        this.refs.menuRef.hide();
+        this.menuRef.current.hide();
     };
 
     handleOnPressDeceased = () => {
@@ -792,7 +787,7 @@ class LabResultsSingleScreen extends Component {
         this.hideMenu();
 
         if (this.props.navigation) {
-            this.props.navigation.navigate('ContactsSingleScreen', {
+            this.props.navigation.navigateDeprecated('ContactsSingleScreen', {
                 contact: this.state.contact,
                 handleUpdateContactFromLabResult: this.handleUpdateContactFromLabResult,
                 refresh: this.props.refresh

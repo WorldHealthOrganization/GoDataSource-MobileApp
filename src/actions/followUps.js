@@ -7,16 +7,17 @@ import {createDate} from '../utils/functions';
 import {executeQuery, insertOrUpdate} from '../queries/sqlTools/helperMethods';
 import {checkArrayAndLength} from "../utils/typeCheckingFunctions";
 import translations from '../utils/translations';
+import {getPersonVisibilityCondition, sqlInCondition} from '../utils/dataVisibility';
 
 // Add here only the actions, not also the requests that are executed. For that purpose is the requests directory
-export function getFollowUpsForOutbreakId({outbreakId, followUpFilter, userTeams, contactsFilter, exposureFilter, lastElement, offset}, computeCount) {
+export function getFollowUpsForOutbreakId({outbreakId, followUpFilter, userTeams, contactsFilter, exposureFilter, lastElement, offset, visibilityScope}, computeCount) {
     let countPromise = null;
     let followUpPromise = null;
 
-    let queryFollowUps = createQueryFollowUps(outbreakId, followUpFilter, userTeams, contactsFilter, exposureFilter, lastElement, offset);
+    let queryFollowUps = createQueryFollowUps(outbreakId, followUpFilter, userTeams, contactsFilter, exposureFilter, lastElement, offset, false, visibilityScope);
 
     if (computeCount) {
-        let followUpCount = createQueryFollowUps(outbreakId, followUpFilter, userTeams, contactsFilter, exposureFilter, lastElement, offset, true);
+        let followUpCount = createQueryFollowUps(outbreakId, followUpFilter, userTeams, contactsFilter, exposureFilter, lastElement, offset, true, visibilityScope);
 
         countPromise = executeQuery(followUpCount);
     }
@@ -29,16 +30,16 @@ export function getFollowUpsForOutbreakId({outbreakId, followUpFilter, userTeams
             return Promise.resolve({data: followUps, dataCount: checkArrayAndLength(followUpsCount) ? followUpsCount[0].countRecords : undefined});
         })
         .catch((errorGetFollowUps) => {
-            Promise.reject(errorGetFollowUps)
+            return Promise.reject(errorGetFollowUps)
         })
 }
 
-function createQueryContactsWithRelations(outbreakId, dataTypes, mainFilter) {
+function createQueryContactsWithRelations(outbreakId, dataTypes, mainFilter, visibilityScope) {
 
     let contactAlias = 'Contact';
     let relationAlias = 'Relation';
 
-    let condition = createConditionContactsWithRelations(outbreakId, dataTypes, mainFilter);
+    let condition = createConditionContactsWithRelations(outbreakId, dataTypes, mainFilter, visibilityScope);
 
     return {
         type: 'select',
@@ -56,13 +57,14 @@ function createQueryContactsWithRelations(outbreakId, dataTypes, mainFilter) {
     }
 }
 
-function createConditionContactsWithRelations(outbreakId, dataTypes, filter) {
+function createConditionContactsWithRelations(outbreakId, dataTypes, filter, visibilityScope) {
     let contactAlias = 'Contact';
 
     let condition = {
         [`${contactAlias}.deleted`]: 0,
         [`${contactAlias}.type`]: { ['$in']: dataTypes },
-        [`${contactAlias}.outbreakId`]: outbreakId
+        [`${contactAlias}.outbreakId`]: outbreakId,
+        '$and': []
     };
 
     if (checkArrayAndLength(get(filter, 'age', null)) && filter.age.length === 2) {
@@ -85,21 +87,27 @@ function createConditionContactsWithRelations(outbreakId, dataTypes, filter) {
         };
     }
     if (checkArrayAndLength(get(filter, 'selectedLocations', null))) {
-        condition[`${contactAlias}.locationId`] = {
-            ['$in']: filter.selectedLocations
-        };
+        condition['$and'].push(sqlInCondition(`${contactAlias}.locationId`, filter.selectedLocations));
+    }
+    // Only the follow-ups of the cases / contacts the user's teams can see (null when not restricted)
+    const visibilityCondition = getPersonVisibilityCondition(contactAlias, visibilityScope);
+    if (visibilityCondition) {
+        condition['$and'].push(visibilityCondition);
+    }
+    if (condition['$and'].length === 0) {
+        delete condition['$and'];
     }
 
     return condition
 }
 
-function createQueryFollowUps(outbreakId, followUpsFilter, userTeams, contactsFilter, searchText, lastElement, offset, isCount) {
+function createQueryFollowUps(outbreakId, followUpsFilter, userTeams, contactsFilter, searchText, lastElement, offset, isCount, visibilityScope) {
     let aliasForFollowUps = 'FollowUps';
     let aliasForContacts = 'Contacts';
     let aliasForFilteredExposures = 'FilteredExposures';
     let aliasForAllExposures = 'AllExposures';
 
-    let innerQuery = createQueryContactsWithRelations(outbreakId, [translations.personTypes.contacts, translations.personTypes.cases], contactsFilter);
+    let innerQuery = createQueryContactsWithRelations(outbreakId, [translations.personTypes.contacts, translations.personTypes.cases], contactsFilter, visibilityScope);
     let {condition, sort} = createConditionFollowUps(outbreakId, followUpsFilter, userTeams, [translations.personTypes.contacts, translations.personTypes.cases], contactsFilter, searchText, lastElement, offset, isCount);
 
     let query = {
@@ -209,28 +217,30 @@ function createConditionFollowUps (outbreakId, followUpFilter, userTeams, dataTy
             ['$lte']: get(contactsFilter, 'selectedIndexDay[1]', 150)
         };
     }
+    // Both the team restriction and the search are $or groups: AND them, so searching can't drop the team restriction
+    const orGroups = [];
     if (checkArrayAndLength(userTeams)) {
-        condition['$or'] = [
+        orGroups.push({'$or': [
             {
                 ['FollowUps.teamId']: {'$in': userTeams.map((e) => e.teamId)}
             },
             {
                 ['FollowUps.teamId']: {'$is': null}
             }
-        ]
+        ]});
     }
 
     // Here take care of searches
     if (search) {
         if (dataTypes === translations.personTypes.cases) {
-            condition['$or'] = [
+            orGroups.push({'$or': [
                 {[`${aliasForContacts}.firstName`]: {'$like': `%${search.text}%`}},
                 {[`${aliasForContacts}.lastName`]: {'$like': `%${search.text}%`}},
                 {[`${aliasForContacts}.visualId`]: {'$like': `%${search.text}%`}},
                 {[`${aliasForContacts}.locationId`]: {'$in': search.locations}},
-            ]
+            ]});
         } else {
-            condition['$or'] = [
+            orGroups.push({'$or': [
                 {[`${aliasForContacts}.firstName`]: {'$like': `%${search.text}%`}},
                 {[`${aliasForContacts}.lastName`]: {'$like': `%${search.text}%`}},
                 {[`${aliasForContacts}.visualId`]: {'$like': `%${search.text}%`}},
@@ -238,8 +248,11 @@ function createConditionFollowUps (outbreakId, followUpFilter, userTeams, dataTy
                 {[`${aliasForFilteredExposures}.firstName`]: {'$like': `%${search.text}%`}},
                 {[`${aliasForFilteredExposures}.lastName`]: {'$like': `%${search.text}%`}},
                 {[`${aliasForFilteredExposures}.visualId`]: {'$like': `%${search.text}%`}}
-            ]
+            ]});
         }
+    }
+    if (orGroups.length > 0) {
+        condition['$and'] = orGroups;
     }
 
     // Here take care of sorting

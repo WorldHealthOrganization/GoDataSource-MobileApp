@@ -903,6 +903,43 @@ export function mapLocations(locationList) {
     return rootItems;
 }
 
+// Expands a list of selected location ids to include every descendant location id
+// (children, grandchildren, etc.), regardless of hierarchy depth. Needed because a
+// location filter (e.g. picking a Province) should match any record whose address is
+// set to a sub-location under it, not just the exact node the user picked.
+export function getDescendantLocationIds(flatLocationList, selectedIds) {
+    if (!Array.isArray(flatLocationList) || !Array.isArray(selectedIds) || selectedIds.length === 0) {
+        return selectedIds;
+    }
+
+    const childrenByParentId = {};
+    for (let i = 0; i < flatLocationList.length; i++) {
+        const locationId = extractIdFromPouchId(flatLocationList[i]._id, 'location');
+        const locationParentId = flatLocationList[i].parentLocationId;
+        if (locationParentId) {
+            if (!childrenByParentId.hasOwnProperty(locationParentId)) {
+                childrenByParentId[locationParentId] = [];
+            }
+            childrenByParentId[locationParentId].push(locationId);
+        }
+    }
+
+    const result = new Set(selectedIds);
+    const queue = [...selectedIds];
+    while (queue.length > 0) {
+        const currentId = queue.shift();
+        const children = childrenByParentId[currentId] || [];
+        for (let i = 0; i < children.length; i++) {
+            if (!result.has(children[i])) {
+                result.add(children[i]);
+                queue.push(children[i]);
+            }
+        }
+    }
+
+    return Array.from(result);
+}
+
 // Map locations algorithm
 // 1. sort locations by geographicalLevelId desc
 // 2. filter locations that don't have geographicalLevelId
@@ -942,6 +979,12 @@ export function mapLocationsOld(locationList) {
     return currentTree;
 }
 
+
+// Follow-up questions of a multiple answers question are shown together for all selected options,
+// so keep the option that triggered each of them (displayed as "Option A – Please specify")
+function withParentAnswerLabel(questions, answer) {
+    return sortBy(questions, ['order', 'variable']).map((question) => Object.assign({}, question, {parentAnswerLabel: answer.label}));
+}
 
 //recursively functions for mapping questionCard questions (followUps and Cases )
 // item = {questionId1: [{date1, value1, subAnswers1}, {date2, value2}], questionId2: [{date: null, value1}]}
@@ -988,10 +1031,10 @@ export function extractAllQuestions(questions, item, index) {
                                 && questions[i].answers[j].additionalQuestions) {
                                 questions[i].additionalQuestions = questions[i].additionalQuestions ?
                                     questions[i].additionalQuestions.concat(
-                                        extractQuestionsRecursively(sortBy(questions[i].answers[j].additionalQuestions, ['order', 'variable']),
+                                        extractQuestionsRecursively(withParentAnswerLabel(questions[i].answers[j].additionalQuestions, questions[i].answers[j]),
                                             item[questions[i].variable][index].subAnswers)
                                     )
-                                    : extractQuestionsRecursively(sortBy(questions[i].answers[j].additionalQuestions, ['order', 'variable']), item[questions[i].variable][index].subAnswers);
+                                    : extractQuestionsRecursively(withParentAnswerLabel(questions[i].answers[j].additionalQuestions, questions[i].answers[j]), item[questions[i].variable][index].subAnswers);
                             }
                         }
                     }
@@ -1026,7 +1069,7 @@ export function extractQuestionsRecursively(questions, item) {
                         // For the multiple select the answers are in an array of values
                         if (questions[i].answerType === "LNG_REFERENCE_DATA_CATEGORY_QUESTION_ANSWER_TYPE_MULTIPLE_ANSWERS") {
                             if (item && typeof item === 'object' && Object.keys(item).length > 0 && item[questions[i].variable] && Array.isArray(item[questions[i].variable]) && item[questions[i].variable].length > 0 && typeof item[questions[i].variable][0] === "object" && Object.keys(item[questions[i].variable][0]).length > 0 && item[questions[i].variable][0].value && Array.isArray(item[questions[i].variable][0].value) && item[questions[i].variable][0].value.length > 0 && item[questions[i].variable][0].value.indexOf(questions[i].answers[j].value) > -1 && questions[i].answers[j].additionalQuestions) {
-                                returnedQuestions = returnedQuestions.concat(extractQuestionsRecursively(sortBy(questions[i].answers[j].additionalQuestions, ['order', 'variable']), item))
+                                returnedQuestions = returnedQuestions.concat(extractQuestionsRecursively(withParentAnswerLabel(questions[i].answers[j].additionalQuestions, questions[i].answers[j]), item))
                             }
                         }
                     }
@@ -1201,6 +1244,11 @@ export function checkRequiredQuestions(questions, previousAnswers) {
         }
     }
     return requiredQuestions;
+}
+
+// Web-app translations may contain HTML markup (e.g. <span style=...>) that native alerts render literally
+export function stripHtmlTags(text) {
+    return typeof text === 'string' ? text.replace(/<[^>]*>/g, '').replace(/\s{2,}/g, ' ').trim() : text;
 }
 
 export function getTranslation(value, allTransactions) {
@@ -1608,6 +1656,12 @@ export function callPhone(translation) {
 }
 
 export function extractLocationId(person) {
+    // Events store a single "address" object with no typeId, unlike cases/contacts/
+    // contacts-of-contacts which store an "addresses" array tagged by typeId.
+    if (get(person, 'type', null) === translations.personTypes.events) {
+        return get(person, 'address.locationId', null);
+    }
+
     let locationId = null;
     let addresses = get(person, 'addresses', null);
     if (addresses !== null) {

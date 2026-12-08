@@ -1,0 +1,83 @@
+diff --git a/node_modules/uilib-native/android/src/main/java/com/wix/reactnativeuilib/keyboardinput/utils/RuntimeUtils.java b/node_modules/uilib-native/android/src/main/java/com/wix/reactnativeuilib/keyboardinput/utils/RuntimeUtils.java
+index 95c5e8e..3a4c981 100644
+--- a/node_modules/uilib-native/android/src/main/java/com/wix/reactnativeuilib/keyboardinput/utils/RuntimeUtils.java
++++ b/node_modules/uilib-native/android/src/main/java/com/wix/reactnativeuilib/keyboardinput/utils/RuntimeUtils.java
+@@ -9,7 +9,8 @@ public class RuntimeUtils {
+     private static final Runnable sUIUpdateClosure = new Runnable() {
+         @Override
+         public void run() {
+-            ReactContextHolder.getContext().getNativeModule(UIManagerModule.class).onBatchComplete();
++            // Removed in RN New Architecture (same fix as uilib-native 5.x)
++            // ReactContextHolder.getContext().getNativeModule(UIManagerModule.class).onBatchComplete();
+         }
+     };
+ 
+diff --git a/node_modules/uilib-native/ios/reactnativeuilib/keyboardtrackingview/KeyboardTrackingViewTempManager.m b/node_modules/uilib-native/ios/reactnativeuilib/keyboardtrackingview/KeyboardTrackingViewTempManager.m
+index 6d81773..1725681 100644
+--- a/node_modules/uilib-native/ios/reactnativeuilib/keyboardtrackingview/KeyboardTrackingViewTempManager.m
++++ b/node_modules/uilib-native/ios/reactnativeuilib/keyboardtrackingview/KeyboardTrackingViewTempManager.m
+@@ -11,7 +11,9 @@
+ #import "UIResponder+FirstResponderTemp.h"
+ 
+ #import <WebKit/WebKit.h>
++#ifndef RCT_REMOVE_LEGACY_ARCH
+ #import <React/RCTScrollView.h>
++#endif
+ #import <React/RCTBridge.h>
+ #import <React/RCTUIManager.h>
+ #import <React/UIView+React.h>
+@@ -172,7 +174,9 @@ -(void)layoutSubviews
+ - (void)initializeAccessoryViewsAndHandleInsets
+ {
+     NSArray<UIView*>* allSubviews = [self getBreadthFirstSubviewsForView:[self getRootView]];
++#ifndef RCT_REMOVE_LEGACY_ARCH
+     NSMutableArray<RCTScrollView*>* rctScrollViewsArray = [NSMutableArray array];
++#endif
+     
+     for (UIView* subview in allSubviews)
+     {
+@@ -180,11 +184,14 @@ - (void)initializeAccessoryViewsAndHandleInsets
+         {
+             if(_scrollViewToManage == nil)
+             {
++#ifndef RCT_REMOVE_LEGACY_ARCH
+                 if(_requiresSameParentToManageScrollView && [subview isKindOfClass:[RCTScrollView class]] && subview.superview == self.superview)
+                 {
+                     _scrollViewToManage = ((RCTScrollView*)subview).scrollView;
+                 }
+-                else if(!_requiresSameParentToManageScrollView && [subview isKindOfClass:[UIScrollView class]])
++                else
++#endif
++                if(!_requiresSameParentToManageScrollView && [subview isKindOfClass:[UIScrollView class]])
+                 {
+                     _scrollViewToManage = (UIScrollView*)subview;
+                 }
+@@ -195,10 +202,12 @@ - (void)initializeAccessoryViewsAndHandleInsets
+                 }
+             }
+             
++#ifndef RCT_REMOVE_LEGACY_ARCH
+             if([subview isKindOfClass:[RCTScrollView class]])
+             {
+                 [rctScrollViewsArray addObject:(RCTScrollView*)subview];
+             }
++#endif
+         }
+         
+         if ([subview isKindOfClass:NSClassFromString(@"RCTTextField")])
+@@ -247,6 +256,7 @@ - (void)initializeAccessoryViewsAndHandleInsets
+         }
+     }
+     
++#ifndef RCT_REMOVE_LEGACY_ARCH
+     for (RCTScrollView *scrollView in rctScrollViewsArray)
+     {
+         if(scrollView.scrollView == _scrollViewToManage)
+@@ -256,6 +266,7 @@ - (void)initializeAccessoryViewsAndHandleInsets
+             break;
+         }
+     }
++#endif
+     
+ #if __IPHONE_OS_VERSION_MAX_ALLOWED > __IPHONE_10_3
+     if (@available(iOS 11.0, *)) {

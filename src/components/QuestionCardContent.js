@@ -374,13 +374,17 @@ class QuestionCardContent extends PureComponent {
     };
 
     handleRenderAdditionalQuestions = (additionalQuestion, parentId, i) => {
+        // follow-up question of a multiple answers question => prefix with the option that triggered it
+        const questionLabel = additionalQuestion.parentAnswerLabel ?
+            `${getTranslation(additionalQuestion.parentAnswerLabel, this.props.translation)} – ${getTranslation(additionalQuestion.text, this.props.translation)}` :
+            getTranslation(additionalQuestion.text, this.props.translation);
         return (
             <View
                 key={i}
             >
                 {
                     additionalQuestion.answerType !== 'LNG_REFERENCE_DATA_CATEGORY_QUESTION_ANSWER_TYPE_MARKUP' ? (
-                        <Section label={getTranslation(additionalQuestion.text, this.props.translation)} labelSize={'normal'} style={{margin: 0}} containerStyle={customStyles.additionalQuestionContainer} textStyle={customStyles.additionalQuestionText} />
+                        <Section label={questionLabel} labelSize={'normal'} style={{margin: 0}} containerStyle={customStyles.additionalQuestionContainer} textStyle={customStyles.additionalQuestionText} />
                     ) : (null)
                 }
                 <View style={customStyles.additionalQuestionContent}>

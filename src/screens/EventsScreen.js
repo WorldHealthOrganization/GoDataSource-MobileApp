@@ -247,7 +247,7 @@ class EventsScreen extends Component {
 
     goToScreen = (eventData, index) => {
         if (this.props.navigation) {
-            this.props.navigation.navigate(constants.appScreens.eventSingleScreen, {
+            this.props.navigation.navigateDeprecated(constants.appScreens.eventSingleScreen, {
                 isNew: false,
                 refresh: this.refresh,
                 event: eventData,
@@ -279,7 +279,7 @@ class EventsScreen extends Component {
     //Create new event in EventSingleScreen
     handleOnPressAddEvent = () => {
         if (this.props.navigation) {
-            this.props.navigation.navigate('EventSingleScreen', {
+            this.props.navigation.navigateDeprecated('EventSingleScreen', {
                 isNew: true,
                 refresh: this.props.onRefresh
             });
@@ -289,7 +289,7 @@ class EventsScreen extends Component {
     goToHelpScreen = () => {
         let pageAskingHelpFrom = 'events';
         if (this.props.navigation) {
-            this.props.navigation.navigate('HelpScreen', {
+            this.props.navigation.navigateDeprecated('HelpScreen', {
                 pageAskingHelpFrom: pageAskingHelpFrom
             });
         }
@@ -299,7 +299,7 @@ class EventsScreen extends Component {
         // console.log('handleOnPressQRCode');
 
         if (this.props.navigation) {
-            this.props.navigation.navigate('QRScanScreen', {
+            this.props.navigation.navigateDeprecated('QRScanScreen', {
                 pushNewScreen: this.pushNewEditScreenLocal
             });
         }
@@ -385,6 +385,7 @@ function mapStateToProps(state) {
         role:           get(state, 'role', []),
         referenceData:  get(state, 'referenceData', []),
         location:       get(state, 'locations.locationsList'),
+        teams:          get(state, 'teams'),
         outbreak:       get(state, 'outbreak', null)
     };
 }

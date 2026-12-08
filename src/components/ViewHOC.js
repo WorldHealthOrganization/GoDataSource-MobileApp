@@ -19,15 +19,16 @@ if (Platform.OS === 'ios') {
     KeyboardManager.setEnable(true);
     KeyboardManager.setEnableDebugging(false);
     KeyboardManager.setKeyboardDistanceFromTextField(10);
-    KeyboardManager.setPreventShowingBottomBlankSpace(true);
+    // react-native-keyboard-manager 7 (IQKeyboardManagerSwift 7, ships the privacy manifest App Store requires)
+    // renamed these setters; setPreventShowingBottomBlankSpace no longer exists
     KeyboardManager.setEnableAutoToolbar(true);
     KeyboardManager.setToolbarDoneBarButtonItemText("Close");
-    KeyboardManager.setToolbarManageBehaviour(0);
+    KeyboardManager.setToolbarManageBehavior('subviews');
     KeyboardManager.setToolbarPreviousNextButtonEnable(false);
-    KeyboardManager.setShouldToolbarUsesTextFieldTintColor(false);
-    KeyboardManager.setShouldShowToolbarPlaceholder(true);
-    KeyboardManager.setOverrideKeyboardAppearance(false);
-    KeyboardManager.setShouldResignOnTouchOutside(true);
+    KeyboardManager.setToolbarUseTextFieldTintColor(false);
+    KeyboardManager.setToolbarShowPlaceholder(true);
+    KeyboardManager.setKeyboardOverrideAppearance(false);
+    KeyboardManager.setResignOnTouchOutside(true);
 }
 
 

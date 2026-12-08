@@ -4,13 +4,13 @@ import {connect} from 'react-redux';
 import NavBarCustom from '../components/NavBarCustom';
 import {getTranslation} from '../utils/functions';
 import translations from '../utils/translations';
-import {Dimensions, StyleSheet, Text, View} from 'react-native';
+import {StyleSheet, Text, View} from 'react-native';
 import lodashGet from 'lodash/get';
 import styles from '../styles';
 
 import {Camera, useCameraDevice, useCodeScanner, useCameraPermission} from 'react-native-vision-camera';
 
-function VisionQRScanner({onRead, style}) {
+function VisionQRScanner({onRead, style: cameraStyle}) {
   // Reactive permission hook: re-renders this component as soon as the user
   // grants access, so the camera activates on the first visit. Using the
   // fire-and-forget Camera.requestCameraPermission() in componentDidMount did
@@ -36,13 +36,19 @@ function VisionQRScanner({onRead, style}) {
 
   if (!hasPermission || !device) return null;
 
+  // Same green square the previous react-native-qrcode-scanner drew with showMarker
   return (
-    <Camera
-      style={style}
-      device={device}
-      isActive={true}
-      codeScanner={codeScanner}
-    />
+    <View style={cameraStyle}>
+      <Camera
+        style={StyleSheet.absoluteFill}
+        device={device}
+        isActive={true}
+        codeScanner={codeScanner}
+      />
+      <View style={style.markerContainer} pointerEvents="none">
+        <View style={style.marker} />
+      </View>
+    </View>
   );
 }
 
@@ -106,7 +112,8 @@ const style = StyleSheet.create({
     zIndex: 10000,
   },
   cameraContainer: {
-    height: Dimensions.get('window').height,
+    flex: 1,
+    overflow: 'hidden',
   },
   markerContainer: {
     alignItems: 'center',
@@ -116,6 +123,13 @@ const style = StyleSheet.create({
     position: 'absolute',
     right: 0,
     top: 0,
+  },
+  marker: {
+    height: 250,
+    width: 250,
+    borderWidth: 2,
+    borderColor: '#00FF00',
+    backgroundColor: 'transparent',
   },
   finder: {
     alignItems: 'center',

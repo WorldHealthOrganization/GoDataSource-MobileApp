@@ -35,8 +35,7 @@ import {
     extractIdFromPouchId,
     getTranslation,
     navigation,
-    updateRequiredFields
-} from '../utils/functions';
+    updateRequiredFields, stripHtmlTags} from '../utils/functions';
 import moment from 'moment/min/moment.min';
 import translations from '../utils/translations';
 import ElevatedView from 'react-native-elevated-view';
@@ -66,6 +65,7 @@ import {
 import {fadeInAnimation, fadeOutAnimation} from "../utils/animations";
 import {setDisableOutbreakChange} from "../actions/outbreak";
 import {getContactRelationForContact} from "../actions/contacts";
+import {deleteDependentsForContact} from "../actions/cascadeDelete";
 import styles from '../styles';
 import get from "lodash/get";
 import colors from "../styles/colors";
@@ -79,6 +79,7 @@ class ContactsSingleScreen extends Component {
 
     constructor(props) {
         super(props);
+        this.menuRef = React.createRef();
 
         // Process what the tab contents will be based on
         let routes = this.props.isNew ?
@@ -357,7 +358,7 @@ class ContactsSingleScreen extends Component {
                                 ])) ? (
                                     <View>
                                         <Menu
-                                            ref="menuRef"
+                                            ref={this.menuRef}
                                             button={
                                                 <Ripple
                                                     style={[
@@ -505,7 +506,7 @@ class ContactsSingleScreen extends Component {
             //     }
             // })
             if (this.props.navigation) {
-                this.props.navigation.navigate('FollowUpsSingleScreen', {
+                this.props.navigation.navigateDeprecated('FollowUpsSingleScreen', {
                     isNew: true,
                     isEditMode: true,
                     item: followUp,
@@ -520,24 +521,36 @@ class ContactsSingleScreen extends Component {
         });
     };
     handleOnPressDelete = () => {
-        Alert.alert(getTranslation(translations.alertMessages.alertLabel, this.props.translation), getTranslation(translations.alertMessages.areYouSureDelete, this.props.translation), [
+        let contactId = _.get(this.state, 'contact._id', null);
+        let outbreakId = _.get(this.props, 'outbreak._id', null);
+        let contactName = `${_.get(this.state, 'contact.firstName', '')} ${_.get(this.state, 'contact.lastName', '')}`.trim();
+        let message = getTranslation(translations.alertMessages.confirmDeleteContact, this.props.translation)
+            .replace('{{name}}', contactName);
+
+        // Note: deleting a Contact never cascades upward to its parent Case/Event - only its own
+        // exclusively-owned Follow-up/Lab-result records are removed, matching the web app's behaviour.
+        Alert.alert(getTranslation(translations.alertMessages.alertLabel, this.props.translation), stripHtmlTags(message), [
             {
-                text: getTranslation(translations.alertMessages.yesButtonLabel, this.props.translation),
+                text: getTranslation(translations.alertMessages.okButtonLabel, this.props.translation),
                 onPress: () => {
                     this.hideMenu();
                     this.setState({
                         deletePressed: true
                     }, () => {
-                        // console.log("### existing filters: ", this.props.filter);
-                        // this.props.deleteLabResult(this.props.outbreak.id, this.state.contact.id, this.state.item.id, this.props.filter, this.props.user.token);
-                        this.setState(prevState => ({
-                            contact: Object.assign({}, prevState.contact, {
-                                deleted: true,
-                                deletedAt: createDate().toISOString()
+                        deleteDependentsForContact(contactId, outbreakId)
+                            .then(() => {
+                                this.setState(prevState => ({
+                                    contact: Object.assign({}, prevState.contact, {
+                                        deleted: true,
+                                        deletedAt: createDate().toISOString()
+                                    })
+                                }), () => {
+                                    this.handleOnPressSave();
+                                })
                             })
-                        }), () => {
-                            this.handleOnPressSave();
-                        })
+                            .catch((errorCascadeDelete) => {
+                                console.log('Error cascade-deleting contact dependents: ', errorCascadeDelete);
+                            });
                     })
                 }
             },
@@ -1763,7 +1776,7 @@ class ContactsSingleScreen extends Component {
                     // Always return to the Contacts list after a delete, rather than
                     // popping back to whatever screen this contact happened to be
                     // opened from (e.g. a Case's Contacts tab).
-                    this.props.navigation.navigate(constants.appScreens.contactsScreen);
+                    this.props.navigation.navigateDeprecated(constants.appScreens.contactsScreen);
                 } else {
                     Navigation.pop(this.props.componentId)
                 }
@@ -1962,15 +1975,15 @@ class ContactsSingleScreen extends Component {
     };
 
     showMenu = () => {
-        if (this.refs.menuRef) {
-            this.refs.menuRef.show();
+        if (this.menuRef.current) {
+            this.menuRef.current.show();
         }
     };
 
     hideMenu = () => {
         // this.refs['menuRef'].hide();
-        if (this.refs.menuRef) {
-            this.refs.menuRef.hide();
+        if (this.menuRef.current) {
+            this.menuRef.current.hide();
         }
     };
 
