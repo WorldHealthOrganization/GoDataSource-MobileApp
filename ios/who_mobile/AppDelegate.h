@@ -12,4 +12,14 @@
 @property (nonatomic, strong) UIWindow *window;
 @property (nonatomic) BOOL reactAppLoaded;
 
+// Called by SceneDelegate: apps built with the iOS 27 SDK must use the UIScene
+// lifecycle, so the window is created per scene instead of at launch.
+- (void)startReactNativeInWindow:(UIWindow *)window;
+
+@end
+
+@interface SceneDelegate : UIResponder <UIWindowSceneDelegate>
+
+@property (nonatomic, strong) UIWindow *window;
+
 @end

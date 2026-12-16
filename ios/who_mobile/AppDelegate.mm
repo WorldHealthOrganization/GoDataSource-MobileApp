@@ -49,6 +49,8 @@
 @property (nonatomic, strong) NSMutableArray *queuedNotifications;
 @property (nonatomic, strong) ReactNativeDelegate *reactNativeDelegate;
 @property (nonatomic, strong) RCTReactNativeFactory *reactNativeFactory;
+@property (nonatomic, copy) NSDictionary *launchOptions;
+@property (nonatomic, strong) UIViewController *reactRootViewController;
 @end
 
 @implementation AppDelegate
@@ -76,14 +78,28 @@
 
   self.reactNativeDelegate = delegate;
   self.reactNativeFactory = factory;
+  self.launchOptions = launchOptions;
 
-  self.window = [[UIWindow alloc] initWithFrame:[UIScreen mainScreen].bounds];
-
-  [factory startReactNativeWithModuleName:@"who_mobile"
-                                 inWindow:self.window
-                            launchOptions:launchOptions];
-
+  // The window and React Native root view are created in SceneDelegate
+  // (UIScene lifecycle, required when building with the iOS 27 SDK).
   return YES;
+}
+
+- (void)startReactNativeInWindow:(UIWindow *)window
+{
+  self.window = window;
+
+  if (self.reactRootViewController) {
+    // The scene was discarded and reconnected: reuse the running React Native app.
+    window.rootViewController = self.reactRootViewController;
+    [window makeKeyAndVisible];
+    return;
+  }
+
+  [self.reactNativeFactory startReactNativeWithModuleName:@"who_mobile"
+                                                 inWindow:window
+                                            launchOptions:self.launchOptions];
+  self.reactRootViewController = window.rootViewController;
 }
 
 - (void)registerForRemoteNotifications:(UIApplication *)application {
@@ -155,6 +171,23 @@
     // queue notification to be send after react app is loaded
     [self.queuedNotifications addObject:userInfo];
   }
+}
+
+@end
+
+@implementation SceneDelegate
+
+- (void)scene:(UIScene *)scene willConnectToSession:(UISceneSession *)session options:(UISceneConnectionOptions *)connectionOptions
+{
+  if (![scene isKindOfClass:[UIWindowScene class]]) {
+    return;
+  }
+
+  UIWindow *window = [[UIWindow alloc] initWithWindowScene:(UIWindowScene *)scene];
+  self.window = window;
+
+  AppDelegate *appDelegate = (AppDelegate *)[UIApplication sharedApplication].delegate;
+  [appDelegate startReactNativeInWindow:window];
 }
 
 @end
